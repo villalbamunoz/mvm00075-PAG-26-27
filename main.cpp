@@ -1,3 +1,7 @@
+// TODO Documentar sesión 8 en el README.md
+// TODO Añadir UML actualizado según cambios de la sesión 8
+
+
 #include <iostream>
 #include "Renderer.h"
 #include "GUI.h"
@@ -341,6 +345,7 @@ int main() {
     glfwSetScrollCallback ( window, scroll_callback );
     glfwSetCursorPosCallback(window, cursor_position_callback);
 
+    // TODO Mover a inicializaOpenGL (la llamada ya se hace en main, más abajo, dentro del try-catch)
     // - Establecemos un gris medio como color con el que se borrará el frame buffer.
     // No tiene por qué ejecutarse en cada paso por el ciclo de eventos.
     PAG::Renderer::getInstancia().set_color_borrado_frame_buffer(0.6, 0.6, 0.6, 1.0 );

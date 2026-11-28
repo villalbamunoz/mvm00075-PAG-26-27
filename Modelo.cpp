@@ -261,7 +261,7 @@ namespace PAG {
     }
 
     /**
-     * Carga el modelo indicado en el atributo rutaOBJ usando Assimp
+     * Carga el modelo indicado en el atributo rutaOBJ usando Assimp TODO añadir carga de normales
      */
     void Modelo::cargarModelo() {
         Assimp::Importer importador;

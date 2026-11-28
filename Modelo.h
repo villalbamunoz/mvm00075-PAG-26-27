@@ -23,7 +23,7 @@ namespace PAG {
         glm::vec3 puntoPosModelo = {0.0f,0.0f,0.0f}; // Posicion del modelo
         Material material;
 
-        // EEDD para guardar los datos del modelo en sí
+        // EEDD para guardar los datos del modelo en sí TODO Añadir una ED para las normales
         std::vector<glm::vec3> vertices;
         std::vector<GLuint> indices;
 

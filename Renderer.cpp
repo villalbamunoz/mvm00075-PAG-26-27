@@ -51,6 +51,7 @@ namespace PAG {
     void Renderer::refrescar_escena (glm::vec3 puntoPosCamara, glm::vec3 puntoLA, glm::vec3 upVector, glm::float32 fovYGrados,
             glm::float32 aspectRatio, glm::float32 distZNear, glm::float32 distZFar)
     {
+        // TODO Añadir renderizado de luces de práctica 8
         // Limpiamos los buffers
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -144,7 +145,9 @@ namespace PAG {
     * Méto_do para inicializar los parámetros globales de OpenGL
     */
     void Renderer::inicializaOpenGL ( )
-    { glClearColor ( colorBorradoFrameBuffer[0],
+    {
+        // TODO añadir funcionalidad de habilitar profundidad y resto de inicialización de la sesión 8
+        glClearColor ( colorBorradoFrameBuffer[0],
         colorBorradoFrameBuffer[1],
         colorBorradoFrameBuffer[2],
         1 );
