@@ -23,14 +23,16 @@ namespace PAG {
         glm::vec3 puntoPosModelo = {0.0f,0.0f,0.0f}; // Posicion del modelo
         Material material;
 
-        // EEDD para guardar los datos del modelo en sí TODO Añadir una ED para las normales
+        // EEDD para guardar los datos del modelo en sí
         std::vector<glm::vec3> vertices;
         std::vector<GLuint> indices;
+        std::vector<glm::vec3> normales;
 
 
         // Identificadores de objetos de OpenGL
         GLuint idVAO = 0; // Identificador del vertex array object
         GLuint idVBOcoordenadas = 0; // Identificador del vertex buffer object de coordenadas
+        GLuint idVBOnormales = 0; // Identificador del vertex buffer object de normales
         GLuint idIBO = 0; // Identificador del index buffer object
 
 

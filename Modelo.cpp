@@ -251,6 +251,11 @@ namespace PAG {
                     indices.push_back(cara.mIndices[j]);
             }
 
+            // Procesamos las normales
+            for(unsigned int k = 0; k < mesh->mNumFaces; k++) {
+                vertices.push_back({ mesh->mNormals[k].x, mesh->mNormals[k].y, mesh->mNormals[k].z});
+            }
+
         }
 
         // Hacemos lo mismo para cada hijo del nodo
@@ -285,20 +290,37 @@ namespace PAG {
         glBindVertexArray ( idVAO );
 
         // ------ VBOs ------
-        // Creamos el VBO y lo enlazamos A partir de aquí, todas las órdenes se refieren él
+        // VBO de coordenadas
+        // Creamos el VBO de "coordenadas" y lo enlazamos A partir de aquí, todas las órdenes se refieren a él
         glGenBuffers ( 1, &idVBOcoordenadas );
         glBindBuffer ( GL_ARRAY_BUFFER, idVBOcoordenadas );
 
-        // Entregamos la información para añadir al VBO el atributo coordenadas
+        // Entregamos la información para añadir al VBO el atributo "coordenadas"
         glBufferData ( GL_ARRAY_BUFFER, vertices.size() * sizeof(glm::vec3), &vertices.front(), GL_STATIC_DRAW );
 
-        // Indicamos a OpenGL cómo están organizados los datos del atributo coordenadas de vértice en el VBO activo
-        // Usamos el índice 0 para indicar atributo coordenadas
+        // Indicamos a OpenGL cómo están organizados los datos del atributo "coordenadas" de vértice en el VBO activo
+        // Usamos el índice 0 para indicar atributo "coordenadas"
         glVertexAttribPointer ( 0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr );
 
-
-        // Activamos el atributo coordenadas almacenado en el VBO
+        // Activamos el atributo "coordenadas" almacenado en el VBO
         glEnableVertexAttribArray ( 0 );
+
+
+        // VBO de normales
+        // Creamos el VBO de normales y lo enlazamos A partir de aquí, todas las órdenes se refieren a él
+        glGenBuffers ( 1, &idVBOnormales );
+        glBindBuffer ( GL_ARRAY_BUFFER, idVBOnormales );
+
+        // Entregamos la información para añadir al VBO el atributo normal
+        glBufferData ( GL_ARRAY_BUFFER, normales.size() * sizeof(glm::vec3), &normales.front(), GL_STATIC_DRAW );
+
+        // Indicamos a OpenGL cómo están organizados los datos del atributo normal de vértice en el VBO activo
+        // Usamos el índice 1 para indicar atributo normal
+        glVertexAttribPointer ( 1, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr );
+
+        // Activamos el atributo normal almacenado en el VBO
+        glEnableVertexAttribArray ( 1 );
+
 
         // ------ IBO ------
         // Creamos el IBO y lo enlazamos. A partir de aquí, todas las órdenes se refieren al IBO
