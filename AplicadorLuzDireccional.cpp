@@ -1,7 +1,10 @@
 #include "AplicadorLuzDireccional.h"
 
+#include <iostream>
+
 namespace PAG {
     void AplicadorLuzDireccional::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+
         // --- SUBRUTINA ---
         GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
                 GL_FRAGMENT_SHADER, "usarLuzDireccional");

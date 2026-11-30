@@ -95,4 +95,5 @@ vec3 usarLuzFocal ()
 
 void main () {
     colorFragmento = vec4(uMetodoColorElegido(), 1.0);
+
 };

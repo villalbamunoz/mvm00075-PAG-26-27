@@ -15,7 +15,7 @@
 namespace PAG {
 
     class Modelo {
-    private:
+    public: // TODO Hacer private
         std::string rutaOBJ;
         ProgramShader* programShader = nullptr;
         std::string nombreShaders = "pag08"; // Aquí incluimos los shaders predeterminados

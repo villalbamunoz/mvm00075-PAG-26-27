@@ -12,14 +12,14 @@
 
 namespace PAG {
     class Luz {
-    private:
-        TipoLuz tipoLuz = PAG::Ambiental; // Indicamos la luz predeterminada
+    public: // TODO Cambiar por private
+        TipoLuz tipoLuz = PAG::Puntual; // Indicamos la luz predeterminada
         PropiedadesLuz propiedades = {
-            {255,0,0},
-            {255,0,0},
-            {255,0,0},
+            {1,0,0},
+            {1,0,0},
+            {1,0,0},
             {0,2,0},
-            {255,0,0},
+            {1,0,0},
             45
         };
         AplicadorLuzAmbiental aplicadorAmbiental;
@@ -30,7 +30,7 @@ namespace PAG {
     public:
         void setTipoLuz(TipoLuz nuevoTipo) {tipoLuz = nuevoTipo;}
         void aplicarLuz(ProgramShader* programShader);
-        Luz(PropiedadesLuz nuevasPropiedades): propiedades(nuevasPropiedades) {};
+        Luz(TipoLuz tipo, PropiedadesLuz nuevasPropiedades): tipoLuz(tipo), propiedades(nuevasPropiedades) {};
 
     };
 } // PAG

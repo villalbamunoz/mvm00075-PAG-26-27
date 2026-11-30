@@ -1,5 +1,7 @@
 #include "Luz.h"
 
+#include <iostream>
+
 namespace PAG {
     /**
      * TODO Documentar

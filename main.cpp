@@ -374,8 +374,6 @@ int main() {
             // de eventos y después de glfwSwapBuffers(window);
             glfwPollEvents ();
 
-
-            // TODO Considerar cambiar por window_refresh_callback(window); si hay errores en las luces
             PAG::Renderer::getInstancia().refrescar_escena(
                 PAG::Camara::getInstancia().get_punto_pos_camara(),
                 PAG::Camara::getInstancia().get_punto_la(),

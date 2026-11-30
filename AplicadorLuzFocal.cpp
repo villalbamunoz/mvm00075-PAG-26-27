@@ -1,7 +1,10 @@
 #include "AplicadorLuzFocal.h"
 
+#include <iostream> // TODO Borrar
+
 namespace PAG {
     void AplicadorLuzFocal::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+
         // --- SUBRUTINA ---
         GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
                 GL_FRAGMENT_SHADER, "usarLuzFocal");
