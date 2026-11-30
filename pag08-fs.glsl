@@ -53,9 +53,6 @@ vec3 usarLuzPuntual ()
     specular = (Is * Ks * pow( max( dot(r,v), 0.0), expEspecular));
 
     return diffuse + specular;
-
-    /* return entrada.normal; */
-    /*return vec3 ( 1.0, .2, .5);*/
 }
 
 
@@ -98,5 +95,4 @@ vec3 usarLuzFocal ()
 
 void main () {
     colorFragmento = vec4(uMetodoColorElegido(), 1.0);
-
 };

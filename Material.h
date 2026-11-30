@@ -5,9 +5,9 @@
 namespace PAG {
     class Material {
     private:
-        glm::vec3 colorAmbiente = {1,0,0};
-        glm::vec3 colorDifuso = {0,1,0};
-        glm::vec3 colorEspecular = {0,0,1};
+        glm::vec3 colorAmbiente = {0.5,0.5,0.5};
+        glm::vec3 colorDifuso = {0.5,0.5,0.5};
+        glm::vec3 colorEspecular = {0.5,0.5,0.5};
         glm::float32 exponenteEspecular = 1;
 
     public:

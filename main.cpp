@@ -25,6 +25,7 @@ bool boton_izq_raton_pulsado = false;
 double pos_x_raton_ultima_pulsacion_tecla_izq = 0;
 double pos_y_raton_ultima_pulsacion_tecla_izq = 0;
 PAG::TipoLuz tipo_luz_para_anadir = PAG::Puntual;
+PAG::PropiedadesLuz propiedadesLuzParaInsertar;
 
 void error_callback ( int errno, const char* desc )
 { std::string aux (desc);
@@ -494,7 +495,7 @@ int main() {
 
             // ---------------------------------------------------------------------------------------------------------
             // -- VENTANA DE ADICIÓN DE LUCES --
-            PAG::PropiedadesLuz propiedadesLuzParaInsertar;
+
             bool hayAdicionLuz = false;
             PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedadesLuzParaInsertar, &hayAdicionLuz );
             if (hayAdicionLuz) {

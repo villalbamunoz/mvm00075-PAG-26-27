@@ -165,8 +165,8 @@ namespace PAG {
      */
     void Renderer::anadirLucesPredeterminadas() {
         anadirLuzAmbiental({0.1,0.1,0.1});
-        anadirLuzFocal({0,1,0}, {0,-1,0}, 45, {1,0,0}, {1,0,0});
-        anadirLuzDireccional({-1,0,0},{1,1,1}, {1,1,1});
+        // anadirLuzFocal({0,1,0}, {0,-1,0}, 45, {1,0,0}, {1,0,0});
+        // anadirLuzDireccional({-1,0,0},{1,1,1}, {1,1,1});
         anadirLuzPuntual({0,0,2},{1,1,1}, {1,1,1});
     }
 
