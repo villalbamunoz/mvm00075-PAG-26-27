@@ -4,12 +4,16 @@
 #include <stdexcept>
 #include <glm/gtx/transform.hpp>
 
+
 namespace PAG {
     Modelo::~Modelo() {}
 
     void Modelo::liberarRecursos() {
         if ( idVBOcoordenadas != 0 )
         { glDeleteBuffers ( 1, &idVBOcoordenadas );
+        }
+        if ( idVBOnormales != 0 )
+        { glDeleteBuffers ( 1, &idVBOnormales );
         }
         if ( idIBO != 0 )
         { glDeleteBuffers ( 1, &idIBO );
@@ -231,18 +235,20 @@ namespace PAG {
      * @param escena Puntero a la escena donde nos encontramos
      */
     void Modelo::procesarNodo(aiNode *nodo, const aiScene *escena) {
-        for(unsigned int i = 0; i < nodo->mNumMeshes; i++) { // if (nodo->mNumMeshes > 0) {
+        for(unsigned int i = 0; i < nodo->mNumMeshes; i++) {
             // Procesamos la única mesh del nodo, pues trabajamos con modelos que tienen una sola mesh
             aiMesh *mesh = escena->mMeshes[nodo->mMeshes[i]];
 
             for(unsigned int j = 0; j < mesh->mNumVertices; j++) {
-                // Procesamos las coordenadas de posición y normales del vector
-                // Con las siguientes líneas comentadas podemos cargar la normal
-                // mesh->mNormals[i].x; mesh->mNormals[i].y; mesh->mNormals[i].z;
-
-                // Introducimos el vértice relleno en la ED de vértices
+                // Procesamos las coordenadas de posición y normales del vector, introduciéndolas en
+                // las ED correspondientes
                 vertices.push_back({ mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z});
+
+                // Guardamos una normal por vértices
+                normales.push_back({ mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z});
             }
+
+
 
             // Procesamos los índices
             for(unsigned int k = 0; k < mesh->mNumFaces; k++) {
@@ -251,10 +257,7 @@ namespace PAG {
                     indices.push_back(cara.mIndices[j]);
             }
 
-            // Procesamos las normales
-            for(unsigned int k = 0; k < mesh->mNumFaces; k++) {
-                vertices.push_back({ mesh->mNormals[k].x, mesh->mNormals[k].y, mesh->mNormals[k].z});
-            }
+
 
         }
 
@@ -271,8 +274,7 @@ namespace PAG {
     void Modelo::cargarModelo() {
         Assimp::Importer importador;
         const aiScene* escena = importador.ReadFile ( rutaOBJ,
-        aiProcess_JoinIdenticalVertices | aiProcess_Triangulate
-        | aiProcess_GenSmoothNormals);
+        aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_GenSmoothNormals);
 
         if(!escena || escena->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !escena->mRootNode)
         {
@@ -332,18 +334,23 @@ namespace PAG {
     }
 
     /**
-     * Vuelve a renderizar el modelo, pasando los datos oportunos a los shaders
-     * @param matrizCompuesta Matriz de visión y proyección a aplicar. Se combina con la de modelado del propio modelo
+     * Vuelve a renderizar el modelo, pasando los datos oportunos a los shaders y usando la luz dada.
+     * @param matrizCompuestaVyP Matriz de visión y proyección a aplicar. Se combina con la de modelado del propio modelo
      * antes de pasarse como uniform a los shaders.
+     * @param luz Luz que renderizamos en esta pasado
      */
-    void Modelo::refrescarModelo(glm::mat4  matrizCompuesta) {
+    void Modelo::refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz) {
 
         // Activamos nuestro shader program
         glUseProgram ( programShader->getIdOpenGL());
 
+        // --- APLICACIÓN DE LUZ (subrutina y uniforms) ---
+        luz.aplicarLuz(programShader);
+
+
         // --- UNIFORM DE MATRIZ DE VISIÓN Y PROYECCIÓN---
         // Combinamos la matriz compuesta global (cámara) con la específica de este modelo
-        glm::mat4 matrizFinal = matrizCompuesta * matrizTransformacionModelado;
+        glm::mat4 matrizFinal = matrizCompuestaVyP * matrizTransformacionModelado;
 
         // Pasamos la matriz como uniform al vertex shader
         std::string nombreUniformMVyP = "matrizModeladoVisionProyeccion"; // Mismo nombre que hemos puesto en el shader
@@ -354,37 +361,38 @@ namespace PAG {
             glUniformMatrix4fv ( posicionUniformMVyP, 1, GL_FALSE, &matrizFinal[0][0] );
         }
 
+        // --- UNIFORMS DE MATERIAL ---
+        // Uniform Ka
+        GLint posicionUniformKa = glGetUniformLocation ( programShader->getIdOpenGL(), "Ka" );
 
-        // --- UNIFORM DE COLOR DIFUSO ---
-        // De forma predeterminada usamos negro
-        glm::vec3 colorDifuso = {0,0,0};
-        colorDifuso = *material.getPunteroColorDifuso();
-        std::string nombreUniformColorDifuso = "colorDifuso"; // Mismo nombre que hemos puesto en el shader
-        GLint posicionUniformColorDifuso = glGetUniformLocation (
-            programShader->getIdOpenGL(), nombreUniformColorDifuso.c_str () );
-
-        if ( posicionUniformColorDifuso != -1 )
+        if ( posicionUniformKa != -1 )
         {  // El uniform existe y se ha podido localizar correctamente
-            glUniform3fv ( posicionUniformColorDifuso, 1, &(colorDifuso)[0] );
+            glUniform3fv ( posicionUniformKa, 1, &(*material.getPunteroColorAmbiente())[0] );
         }
 
-        // --- SELECCIÓN DE SUBRUTINA DE COLOR ALAMBRE/SÓLIDO ---
-        // Obtenemos el modo de dibujado.
-        GLint polygonMode;
-        glGetIntegerv(GL_POLYGON_MODE, &polygonMode);
+        // Uniform Kd
+        GLint posicionUniformKd = glGetUniformLocation ( programShader->getIdOpenGL(), "Kd" );
 
-        // Si estamos en modo FILL usamos el color difuso del material
-        if ( polygonMode == GL_FILL ) {
-            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
-                GL_FRAGMENT_SHADER, "usarColorDifuso");
-            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
-        } else {
-            // Si no estamos en modo FILL usamos el color predeterminado
-            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
-                GL_FRAGMENT_SHADER, "usarColorPredeterminado");
-            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        if ( posicionUniformKd != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform3fv ( posicionUniformKd, 1, &(*material.getPunteroColorDifuso())[0] );
         }
 
+        // Uniform Ks
+        GLint posicionUniformKs = glGetUniformLocation ( programShader->getIdOpenGL(), "Ks" );
+
+        if ( posicionUniformKs != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform3fv ( posicionUniformKs, 1, &(*material.getPunteroColorEspecular())[0] );
+        }
+
+        // Uniform expEspecular
+        GLint posicionUniformExpEspecular = glGetUniformLocation ( programShader->getIdOpenGL(), "expEspecular" );
+
+        if ( posicionUniformExpEspecular != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform1fv ( posicionUniformExpEspecular, 1, material.getPunteroExpEspecular() );
+        }
 
         // --- VAO e IBO ---
         // Activamos nuestro VAO

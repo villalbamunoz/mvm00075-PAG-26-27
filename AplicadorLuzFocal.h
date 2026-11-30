@@ -1,12 +1,12 @@
-//
-// Created by harmony on 18/11/26.
-//
-
 #ifndef MVM00075_PAG_APLICADORLUZFOCAL_H
 #define MVM00075_PAG_APLICADORLUZFOCAL_H
+#include "AplicadorLuz.h"
 
 namespace PAG {
-    class AplicadorLuzFocal {
+    class AplicadorLuzFocal: public AplicadorLuz {
+    public:
+        void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader);
+
     };
 } // PAG
 

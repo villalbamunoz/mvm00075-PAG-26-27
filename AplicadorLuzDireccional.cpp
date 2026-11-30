@@ -1,8 +1,32 @@
-//
-// Created by harmony on 18/11/26.
-//
-
 #include "AplicadorLuzDireccional.h"
 
 namespace PAG {
+    void AplicadorLuzDireccional::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+        // --- SUBRUTINA ---
+        GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                GL_FRAGMENT_SHADER, "usarLuzDireccional");
+        glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+
+        // --- UNIFORMS ---
+        GLint posicionUniformDirLuz = glGetUniformLocation ( programShader->getIdOpenGL(), "dirLuz" );
+        if ( posicionUniformDirLuz != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform3fv ( posicionUniformDirLuz, 1, &(propiedadesLuz.dir)[0] );
+        }
+
+        GLint posicionUniformId = glGetUniformLocation ( programShader->getIdOpenGL(), "Id" );
+        if ( posicionUniformId != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform3fv ( posicionUniformId, 1, &(propiedadesLuz.id)[0] );
+        }
+
+        GLint posicionUniformIs = glGetUniformLocation ( programShader->getIdOpenGL(), "Is" );
+        if ( posicionUniformIs != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniform3fv ( posicionUniformIs, 1, &(propiedadesLuz.is)[0] );
+        }
+
+
+
+    }
 } // PAG

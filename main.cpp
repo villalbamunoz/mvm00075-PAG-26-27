@@ -283,7 +283,6 @@ void scroll_callback( GLFWwindow *window, double xoffset, double yoffset )
 
 int main() {
 
-
     PAG::GUI::getInstancia().anadir_mensaje("Starting Application PAG - Prueba 01 \n");
 
     // Semilla para la generación de números aleatorios
@@ -354,6 +353,7 @@ int main() {
 
     // Antes del ciclo de eventos cargamos los modelos predeterminados e inicializamos OpenGL
     try {
+        PAG::Renderer::getInstancia().anadirLucesPredeterminadas();
         PAG::Renderer::getInstancia().anadirModelosPredeterminados();
         PAG::Renderer::getInstancia().inicializaOpenGL();
     } catch (std::exception &e) {
@@ -368,6 +368,7 @@ int main() {
     while ( !glfwWindowShouldClose ( window ) )
     {
         try {
+
             // - Obtiene y organiza los eventos pendientes, tales como pulsaciones de
             // teclas o de ratón, etc. Siempre al final de cada iteración del ciclo
             // de eventos y después de glfwSwapBuffers(window);
@@ -384,9 +385,6 @@ int main() {
                 PAG::Camara::getInstancia().get_dist_plano_near(),
                 PAG::Camara::getInstancia().get_dist_plano_far()
                 );
-
-
-
 
             PAG::GUI::getInstancia().crear_frame();
 

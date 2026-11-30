@@ -10,7 +10,7 @@
 #include <assimp/postprocess.h> // Esta es necesaria aunque Clion indique lo contrario
 #include "enumerados.h"
 #include "Material.h"
-
+#include "Luz.h"
 
 namespace PAG {
 
@@ -18,7 +18,7 @@ namespace PAG {
     private:
         std::string rutaOBJ;
         ProgramShader* programShader = nullptr;
-        std::string nombreShaders = "pag07"; // Aquí incluimos los shaders predeterminados
+        std::string nombreShaders = "pag08"; // Aquí incluimos los shaders predeterminados
         glm::mat4 matrizTransformacionModelado = glm::mat4(1); // Este constructor crea la identity matrix
         glm::vec3 puntoPosModelo = {0.0f,0.0f,0.0f}; // Posicion del modelo
         Material material;
@@ -56,7 +56,7 @@ namespace PAG {
         // Modelado básico
         void creaShaderProgram();
         void cargarModelo();
-        void refrescarModelo(glm::mat4  matrizCompuesta);
+        void refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz);
 
         // Función auxiliar para carga de modelos .obj
         void procesarNodo(aiNode *nodo, const aiScene *escena);

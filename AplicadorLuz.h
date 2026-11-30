@@ -1,14 +1,16 @@
-//
-// Created by harmony on 18/11/26.
-//
-
 #ifndef MVM00075_PAG_APLICADORLUZ_H
 #define MVM00075_PAG_APLICADORLUZ_H
+#include "ProgramShader.h"
+#include "PropiedadesLuz.h"
+#include "glad/glad.h"
 
 namespace PAG {
     class AplicadorLuz {
-        // Pure virtual function
-        virtual void aplicarLuz() = 0;
+    public:
+        virtual ~AplicadorLuz() = default;
+
+        // Función virtual pura
+        virtual void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) = 0;
     };
 } // PAG
 

@@ -51,7 +51,7 @@ namespace PAG {
     void Renderer::refrescar_escena (glm::vec3 puntoPosCamara, glm::vec3 puntoLA, glm::vec3 upVector, glm::float32 fovYGrados,
             glm::float32 aspectRatio, glm::float32 distZNear, glm::float32 distZFar)
     {
-        // TODO Añadir renderizado de luces de práctica 8
+
         // Limpiamos los buffers
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -60,11 +60,24 @@ namespace PAG {
         glm::mat4 matrizProyeccion = glm::perspective(glm::radians(fovYGrados), aspectRatio, distZNear, distZFar);
 
         // Creamos la matriz compuesta por la de visión y proyección
-        glm::mat4 matrizCompuesta = matrizProyeccion * matrizVision;
+        glm::mat4 matrizCompuestaVyP = matrizProyeccion * matrizVision;
 
-        // Recorremos los modelos y refrescamos cada uno, pasando la matriz compuesta como parámetro
+        // --- RENDERIZADO DE MODELOS CON CADA UNA DE LAS LUCES ---
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+        // Renderizamos con la primera luz
+        // Recorremos los modelos y refrescamos cada uno, pasando la matriz compuesta y la luz como parámetro
         for (int i = 0; i < modelosEnEscena.size(); ++i) {
-            modelosEnEscena[i].refrescarModelo(matrizCompuesta);
+            modelosEnEscena[i].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[0]);
+        }
+
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+        // Renderizamos resto de luces
+        for (int i = 1; i < lucesEnEscena.size(); ++i) {
+            for (int j = 1; j < modelosEnEscena.size(); ++j) {
+                modelosEnEscena[j].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[i]);
+            }
         }
     }
 
@@ -132,26 +145,42 @@ namespace PAG {
 
 
     /**
-     * Añade modelos predeterminados a la escena usando el mismo méto_do al que acceder la GUI. Permite hacer pruebas
-     * más rápido al tener ya modelos en pantalla como punto de partida.
+     * Añade modelos predeterminados a la escena. Permite hacer pruebas más rápido al tener ya modelos en pantalla
+     * como punto de partida.
      */
     void Renderer::anadirModelosPredeterminados() {
-        anadirModelo("../modelos/Panther.obj", shaderPredeterminados);
-        anadirModelo("../modelos/dado.obj", shaderPredeterminados);
+        // Añadimos manualmente el dado en el centro, para probar las luces fácilmente
+        modelosEnEscena.push_back(Modelo("../modelos/dado.obj", shaderPredeterminados));
+        modelosEnEscena.back().creaShaderProgram();
+        modelosEnEscena.back().cargarModelo();
+        // anadirModelo("../modelos/dado.obj", shaderPredeterminados);
+        // anadirModelo("../modelos/Panther.obj", shaderPredeterminados);
     }
 
+    /**
+     * TODO Documentar
+     */
+    void Renderer::anadirLucesPredeterminadas() {
+        anadirLuzAmbiental({0,255,0});
+        anadirLuzFocal({0,2,0}, {0,-1,0}, 45, {255,0,0}, {255,0,0});
+    }
 
     /**
     * Méto_do para inicializar los parámetros globales de OpenGL
     */
     void Renderer::inicializaOpenGL ( )
     {
-        // TODO añadir funcionalidad de habilitar profundidad y resto de inicialización de la sesión 8
+        // Habilitamos por primera vez en color de borrado del frame buffer
         glClearColor ( colorBorradoFrameBuffer[0],
         colorBorradoFrameBuffer[1],
         colorBorradoFrameBuffer[2],
         1 );
-        glEnable ( GL_DEPTH_TEST );
+
+        glEnable(GL_BLEND); // Activación del modo mezcla
+        glEnable(GL_DEPTH_TEST); // Activación del Z-Buffer
+        glDepthFunc(GL_LEQUAL); // Uso de la función “menor o igual”
+
+
         glEnable ( GL_MULTISAMPLE );
     }
 
@@ -170,6 +199,49 @@ namespace PAG {
         modelosEnEscena.back().trasladarEnEjeY((rand()%2) == 0, rand()%2);
         modelosEnEscena.back().trasladarEnEjeZ((rand()%2) == 0, rand()%2);
 
+    }
+
+    /**
+     * TODO Documentar
+     */
+    void Renderer::anadirLuzAmbiental(glm::vec3 ia) {
+        std::cout << "anadirLuzAmbiental" << std::endl; // TODO Borrar este y todos los cout
+        PropiedadesLuz propiedades(ia,  {0,0,0}, {0,0,0},{0,0,0},{0,0,0}, 0);
+        Luz nuevaLuz(propiedades);
+        lucesEnEscena.push_back(nuevaLuz);
+    }
+
+    /**
+     * TODO Documentar
+     */
+    void Renderer::anadirLuzDireccional(glm::vec3 dir, glm::vec3 id, glm::vec3 is) {
+        // TODO Implementar
+        std::cout << "anadirLuzDireccional" << std::endl;
+        PropiedadesLuz propiedades({0,0,0},  id, is,{0,0,0},dir, 0);
+        Luz nuevaLuz(propiedades);
+        lucesEnEscena.push_back(nuevaLuz);
+    }
+
+    /**
+         * TODO Documentar
+         */
+    void Renderer::anadirLuzPuntual(glm::vec3 pos, glm::vec3 id, glm::vec3 is) {
+        // TODO Implementar
+        std::cout << "anadirLuzPuntual" << std::endl;
+        PropiedadesLuz propiedades({0,0,0},  id, is,pos,{0,0,0}, 0);
+        Luz nuevaLuz(propiedades);
+        lucesEnEscena.push_back(nuevaLuz);
+    }
+
+    /**
+     * TODO Documentar
+     */
+    void Renderer::anadirLuzFocal(glm::vec3 pos, glm::vec3 dir, glm::float32 gamma, glm::vec3 id, glm::vec3 is) {
+        // TODO Implementar
+        std::cout << "anadirLuzFocal" << std::endl;
+        PropiedadesLuz propiedades({0,0,0},  id, is,pos,dir, gamma);
+        Luz nuevaLuz(propiedades);
+        lucesEnEscena.push_back(nuevaLuz);
     }
 
     /**
@@ -271,6 +343,18 @@ namespace PAG {
             }
         }
         return nullptr;
+
+    }
+
+    /**
+     * @return Ruta al primer modelo de la escena que haya en la ED. Si no hay modelos, devuelve una cadena vacía
+     */
+    std::string Renderer::getRutaPrimerModelo() {
+        if (modelosEnEscena.size() > 0) {
+            return modelosEnEscena[0].getRuta();
+        } else {
+            return "";
+        }
 
     }
 

@@ -5,6 +5,7 @@
 #include "glad/glad.h"
 #include <glm/glm.hpp>
 #include "enumerados.h"
+#include "Luz.h"
 
 
 #include "Modelo.h"
@@ -21,8 +22,11 @@ namespace PAG {
         // Color del frame buffer, el del fondo de la pantalla
         float colorBorradoFrameBuffer[3] = {0.5f, 0.5f, 0.5f};
 
-        // Gestión de modelo
+        // Gestión de modelos
         std::vector<Modelo> modelosEnEscena;
+
+        // Gestión de luces
+        std::vector<Luz> lucesEnEscena;
 
         // Parámetros para indicar la cantidad de las transformaciones de modelado
         glm::float32 cantidadEscalarPos = 1.5f;
@@ -31,12 +35,13 @@ namespace PAG {
         glm::float32 distTraslacion = 0.01f;
 
         // Shaders que se usarán al añadir los modelos predeterminados
-        std::string shaderPredeterminados = "pag07";
+        std::string shaderPredeterminados = "pag08";
 
         // Modo de visualización de la aplicación. GL_FILL = true, GL_LINE = false
         bool modoVisualizacion = true;
 
     public:
+        // Necesidades del singleton
         static Renderer& getInstancia();
         virtual ~Renderer();
 
@@ -53,6 +58,7 @@ namespace PAG {
         float* get_color_borrado_frame_buffer();
         std::string get_propiedades_del_contexto();
         std::vector<std::string> getRutasModelos();
+        std::string getRutaShadersPredeterminados() {return shaderPredeterminados;}
 
         // Gestión de modelos en escena
         void anadirModelo(std::string rutaModelo, std::string nombreShaders);
@@ -60,6 +66,14 @@ namespace PAG {
         void aplicarTransformacion(std::string rutaModelo, TransformacionModelado transformacion, bool sentido);
         void borrarModelo(std::string ruta);
         Modelo* getReferenciaModelo(std::string ruta);
+        std::string getRutaPrimerModelo();
+
+        // Gestión de luces
+        void anadirLuzAmbiental(glm::vec3 ia);
+        void anadirLuzPuntual(glm::vec3 pos, glm::vec3 id, glm::vec3 is);
+        void anadirLuzDireccional(glm::vec3 dir, glm::vec3 id, glm::vec3 is);
+        void anadirLuzFocal(glm::vec3 pos, glm::vec3 dir, glm::float32 gamma, glm::vec3 id, glm::vec3 is);
+        void anadirLucesPredeterminadas();
 
     };
 } // PAG
