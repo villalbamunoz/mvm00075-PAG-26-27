@@ -348,18 +348,28 @@ namespace PAG {
         luz.aplicarLuz(programShader);
 
 
-        // --- UNIFORM DE MATRIZ DE VISIÓN Y PROYECCIÓN---
+        // --- UNIFORMS DE MATRICES ---
         // Combinamos la matriz compuesta global (cámara) con la específica de este modelo
-        glm::mat4 matrizFinal = matrizCompuestaVyP * matrizTransformacionModelado;
 
-        // Pasamos la matriz como uniform al vertex shader
+        // Pasamos la matriz de modelado
+        std::string nombreUniformMModelado = "matrizModeladoVision"; // Mismo nombre que hemos puesto en el shader
+        GLint posicionUniformMModelado = glGetUniformLocation ( programShader->getIdOpenGL(), nombreUniformMModelado.c_str () );
+        if ( posicionUniformMModelado != -1 )
+        {  // El uniform existe y se ha podido localizar correctamente
+            glUniformMatrix4fv ( posicionUniformMModelado, 1, GL_FALSE, &matrizTransformacionModelado[0][0] );
+        }
+
+        // Pasamos la matriz de modelado, visión y proyección como uniform al vertex shader
+        glm::mat4 matrizFinal = matrizCompuestaVyP * matrizTransformacionModelado;
         std::string nombreUniformMVyP = "matrizModeladoVisionProyeccion"; // Mismo nombre que hemos puesto en el shader
         GLint posicionUniformMVyP = glGetUniformLocation ( programShader->getIdOpenGL(), nombreUniformMVyP.c_str () );
-
         if ( posicionUniformMVyP != -1 )
         {  // El uniform existe y se ha podido localizar correctamente
             glUniformMatrix4fv ( posicionUniformMVyP, 1, GL_FALSE, &matrizFinal[0][0] );
         }
+
+
+
 
         // --- UNIFORMS DE MATERIAL ---
         // Uniform Ka

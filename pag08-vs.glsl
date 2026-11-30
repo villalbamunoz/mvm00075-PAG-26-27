@@ -14,8 +14,9 @@ out salidaVS
 salida;
 
 void main () {
+
     salida.normal = vec3( matrizModeladoVision * vec4(vNormal, 0.0) );
-    salida.position = vec3( matrizModeladoVision * vec4(vPosicion, 0.0) );
+    salida.position = vec3( matrizModeladoVision * vec4(vPosicion, 1.0) );
 
 
     gl_Position = matrizModeladoVisionProyeccion * vec4 ( vPosicion, 1 );
