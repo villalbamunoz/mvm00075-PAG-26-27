@@ -19,11 +19,12 @@
 PAG::MovimientoCamara movimiento_camara = PAG::sinMovCamara; // Este será el movimiento predeterminado
 PAG::TransformacionModelado transformacion_modelado = PAG::escalar; // Transformación predeterminada
 bool sentido_transformacion_modelado = true; // Sentido de transformación de modelado predeterminado
-std::string ruta_obj_seleccionado = "../modelos/Panther.obj"; // Colocamos uno de los objetos añadidos de forma predeterminada
-std::string shaders_seleccionados = "pag07"; // Shaders que se usarán al cargar modelo
+std::string ruta_obj_seleccionado = PAG::Renderer::getInstancia().getRutaPrimerModelo(); // Colocamos uno de los objetos añadidos de forma predeterminada
+std::string shaders_seleccionados = PAG::Renderer::getInstancia().getRutaShadersPredeterminados(); // Shaders que se usarán al cargar modelo
 bool boton_izq_raton_pulsado = false;
 double pos_x_raton_ultima_pulsacion_tecla_izq = 0;
 double pos_y_raton_ultima_pulsacion_tecla_izq = 0;
+PAG::TipoLuz tipo_luz_para_anadir = PAG::Puntual;
 
 void error_callback ( int errno, const char* desc )
 { std::string aux (desc);
@@ -345,11 +346,6 @@ int main() {
     glfwSetScrollCallback ( window, scroll_callback );
     glfwSetCursorPosCallback(window, cursor_position_callback);
 
-    // TODO Mover a inicializaOpenGL (la llamada ya se hace en main, más abajo, dentro del try-catch)
-    // - Establecemos un gris medio como color con el que se borrará el frame buffer.
-    // No tiene por qué ejecutarse en cada paso por el ciclo de eventos.
-    PAG::Renderer::getInstancia().set_color_borrado_frame_buffer(0.6, 0.6, 0.6, 1.0 );
-
     // - Le decimos a OpenGL que tenga en cuenta la profundidad a la hora de dibujar.
     // No tiene por qué ejecutarse en cada paso por el ciclo de eventos.
     PAG::Renderer::getInstancia().habilitar_profundidad();
@@ -377,6 +373,8 @@ int main() {
             // de eventos y después de glfwSwapBuffers(window);
             glfwPollEvents ();
 
+
+            // TODO Considerar cambiar por window_refresh_callback(window); si hay errores en las luces
             PAG::Renderer::getInstancia().refrescar_escena(
                 PAG::Camara::getInstancia().get_punto_pos_camara(),
                 PAG::Camara::getInstancia().get_punto_la(),
@@ -389,15 +387,15 @@ int main() {
 
 
 
+
             PAG::GUI::getInstancia().crear_frame();
 
-
-            // -------------------------------------------------------------------------------------------------------------
+            // ---------------------------------------------------------------------------------------------------------
 
             // --- VENTANA DE MENSAJES ---
             PAG::GUI::getInstancia().dibujar_ventana_mensajes();
 
-            // -------------------------------------------------------------------------------------------------------------
+            // ---------------------------------------------------------------------------------------------------------
 
             // --- VENTANA DE SELECCIÓN DE COLOR DE FONDO ---
             float* color_borrado_frame_buffer = PAG::Renderer::getInstancia().get_color_borrado_frame_buffer();
@@ -409,15 +407,17 @@ int main() {
                            1);
 
 
-            // -------------------------------------------------------------------------------------------------------------
+            // ---------------------------------------------------------------------------------------------------------
 
             // --- VENTANA DE SELECCIÓN DE MOVIMIENTO DE LA CÁMARA---
             PAG::GUI::getInstancia().dibujar_ventana_movimientos_camara(&movimiento_camara);
 
 
-            // -------------------------------------------------------------------------------------------------------------
+            // ---------------------------------------------------------------------------------------------------------
 
             // --- VENTANA DE SELECCIÓN DE TRANSFORMACIÓN DE MODELADO
+
+
             bool hayTransformacion = false;
             bool hayBorrado = false;
             PAG::GUI::getInstancia().dibujar_ventana_transformacion_y_borrado(
@@ -447,9 +447,7 @@ int main() {
                     ruta_obj_seleccionado = rutas[0];
                 }
             }
-
-            // -------------------------------------------------------------------------------------------------------------
-
+            // ---------------------------------------------------------------------------------------------------------
 
             // --- VENTANA DE CARGA DE NUEVOS MODELOS ---
             std::string rutaNuevoModelo;
@@ -464,8 +462,7 @@ int main() {
                 // Devolvemos las variables a sus valores iniciales tras la carga
                 rutaNuevoModelo = "";
             }
-
-            // -------------------------------------------------------------------------------------------------------------
+            // ---------------------------------------------------------------------------------------------------------
             // -- VENTANA DE SELECCIÓN DE PARÁMETROS DEL MATERIAL --
             bool cambiarModoVisualizacion = false;
             PAG::Modelo* pModeloSeleccionado =
@@ -494,11 +491,45 @@ int main() {
                 );
             }
 
-
-
             if (cambiarModoVisualizacion) {
                 PAG::Renderer::getInstancia().cambiarModoVisualizacion();
                 cambiarModoVisualizacion = false;
+            }
+
+            // ---------------------------------------------------------------------------------------------------------
+            // -- VENTANA DE ADICIÓN DE LUCES --
+            PAG::PropiedadesLuz propiedadesLuzParaInsertar;
+            bool hayAdicionLuz = false;
+            PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedadesLuzParaInsertar, &hayAdicionLuz );
+            if (hayAdicionLuz) {
+                hayAdicionLuz = false;
+                switch (tipo_luz_para_anadir) {
+                    case PAG::Ambiental:
+                        PAG::Renderer::getInstancia().anadirLuzAmbiental(propiedadesLuzParaInsertar.ia);
+                        break;
+                    case PAG::Puntual:
+                        PAG::Renderer::getInstancia().anadirLuzPuntual(
+                            propiedadesLuzParaInsertar.pos,
+                            propiedadesLuzParaInsertar.id,
+                            propiedadesLuzParaInsertar.is);
+                        break;
+                    case PAG::Direccional:
+                        PAG::Renderer::getInstancia().anadirLuzDireccional(
+                            propiedadesLuzParaInsertar.dir,
+                            propiedadesLuzParaInsertar.id,
+                            propiedadesLuzParaInsertar.is);
+                        break;
+                    case PAG::Focal:
+                        PAG::Renderer::getInstancia().anadirLuzFocal(
+                            propiedadesLuzParaInsertar.pos,
+                            propiedadesLuzParaInsertar.dir,
+                            propiedadesLuzParaInsertar.gamma,
+                            propiedadesLuzParaInsertar.id,
+                            propiedadesLuzParaInsertar.is);
+                        break;
+                    default:
+                        break;
+                }
             }
 
         } catch (std::exception &e) {
@@ -508,6 +539,8 @@ int main() {
         // Último paso de renderización del frame
         PAG::GUI::getInstancia().renderizar_frame();
         glfwSwapBuffers(window);
+
+
 
     }
 

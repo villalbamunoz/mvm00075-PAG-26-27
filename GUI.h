@@ -10,6 +10,8 @@
 #include <imfilebrowser.h>
 #include <glm/fwd.hpp>
 
+#include "PropiedadesLuz.h"
+
 namespace PAG {
 
 
@@ -41,6 +43,7 @@ namespace PAG {
         void dibujar_ventana_material(std::vector<std::string> rutasModelos, std::string* rutaModeloSeleccionado,
             glm::vec3* colorAmbiente, glm::vec3* colorDifuso, glm::vec3* colorEspecular, glm::float32* exponenteEspecular,
             bool* cambiarModoVisualizacion);
+        void dibujar_ventana_anadir_luces(TipoLuz* tipoLuz, PropiedadesLuz* propiedadesLuz, bool* hayAdicion);
 
         void anadir_mensaje(std::string mensaje);
 

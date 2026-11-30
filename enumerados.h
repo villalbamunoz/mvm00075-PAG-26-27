@@ -10,7 +10,7 @@ namespace PAG {
     };
 
     enum TipoLuz {
-        Puntual, Direccional, Focal, Ambiental
+        Ambiental, Puntual, Direccional, Focal
         };
 }
 
