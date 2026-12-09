@@ -1,6 +1,8 @@
 #ifndef MVM00075_PAG_LUZ_H
 #define MVM00075_PAG_LUZ_H
 
+#include <vector>
+
 #include "AplicadorLuz.h"
 #include "AplicadorLuzAmbiental.h"
 #include "AplicadorLuzDireccional.h"
@@ -22,15 +24,12 @@ namespace PAG {
             {1,0,0},
             45
         };
-        AplicadorLuzAmbiental aplicadorAmbiental;
-        AplicadorLuzPuntual aplicadorPuntual;
-        AplicadorLuzDireccional aplicadorDireccional;
-        AplicadorLuzFocal aplicadorFocal;
+        AplicadorLuz* pAplicador;
 
     public:
         void setTipoLuz(TipoLuz nuevoTipo) {tipoLuz = nuevoTipo;}
         void aplicarLuz(ProgramShader* programShader);
-        Luz(TipoLuz tipo, PropiedadesLuz nuevasPropiedades): tipoLuz(tipo), propiedades(nuevasPropiedades) {};
+        Luz(TipoLuz tipo, PropiedadesLuz nuevasPropiedades);
         std::string getTipoLuzString();
         TipoLuz getTipoLuzEnum();
         PropiedadesLuz getPropiedades() {return propiedades;};
