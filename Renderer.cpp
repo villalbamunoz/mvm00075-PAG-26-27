@@ -396,7 +396,7 @@ namespace PAG {
             // Concatenamos el índice con el tipo de luz
             std::string cadena = std::to_string(i);
             cadena.append(". "); // Para hacerlo más legible
-            cadena.append(lucesEnEscena[i].getTipoLuz());
+            cadena.append(lucesEnEscena[i].getTipoLuzString());
             nombres.push_back(cadena);
         }
         return nombres;
@@ -421,6 +421,37 @@ namespace PAG {
         } else {
             return lucesEnEscena[indice].getPropiedades();
         }
+    }
 
+    /**
+     * TODO Documentar
+     * @param indice
+     * @return
+     */
+    TipoLuz Renderer::getTipoLuz(int indice) {
+        if (indice == -1) {
+            return TipoLuz();
+        } else {
+            return lucesEnEscena[indice].getTipoLuzEnum();
+        }
+    }
+
+    Luz *Renderer::getPunteroLuz(int indice) {
+        if (indice == -1) {
+            return nullptr;
+        } else {
+            return &(lucesEnEscena[indice]);
+        }
+    }
+
+    /**
+     * TODO Documentar
+     * @param indice
+     * @param propiedades
+     */
+    void Renderer::setPropiedadesLuz(int indice, PropiedadesLuz propiedades) {
+        if (indice != -1) {
+            lucesEnEscena[indice].setPropiedades(propiedades);
+        }
     }
 }

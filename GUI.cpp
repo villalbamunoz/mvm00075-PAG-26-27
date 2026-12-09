@@ -856,7 +856,8 @@ namespace PAG {
      * TODO Documentar
      */
     void GUI::dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
-        int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada) {
+        int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada,
+        TipoLuz tipoLuzSeleccionada) {
         // Indicamos la posición de la ventana que vamos a dibujar
         ImGui::SetNextWindowPos ( ImVec2 (350, 500), ImGuiCond_Once );
         if ( ImGui::Begin("Gestión de luces")){
@@ -903,12 +904,211 @@ namespace PAG {
                 }
 
                 // -- CONTROLES PARA LA LUZ SELECCIONADA --
+                // Editor de propiedades para la luz seleccionada
+                switch (tipoLuzSeleccionada) {
+                    case PAG::Ambiental: {
+                        // Luz ambiental
+                        // Intensidad de la luz (Ia)
+                        float fIntensidadLuz[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->ia)[0],
+                            (propiedadesLuzSeleccionada->ia)[1],
+                            (propiedadesLuzSeleccionada->ia)[2]
+                        };
+                        ImGui::ColorEdit3("Ia", fIntensidadLuz);
+                        (propiedadesLuzSeleccionada->ia)[0] = fIntensidadLuz[0];
+                        (propiedadesLuzSeleccionada->ia)[1] = fIntensidadLuz[1];
+                        (propiedadesLuzSeleccionada->ia)[2] = fIntensidadLuz[2];
+                        break;
+                    }
+                    case PAG::Puntual: {
+                        // Luz Puntual
+
+                        // Posición de la luz
+                        ImGui::Text("Pos X: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##x", &propiedadesLuzSeleccionada->pos[0] );
+
+                        ImGui::Text("Pos Y: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##y", &propiedadesLuzSeleccionada->pos[1] );
+
+                        ImGui::Text("Pos Z: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##z", &propiedadesLuzSeleccionada->pos[2] );
+
+
+                        // Intensidad difusa (Id)
+                        float fIntensidadDifusa[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->id)[0],
+                            (propiedadesLuzSeleccionada->id)[1],
+                            (propiedadesLuzSeleccionada->id)[2]
+                        };
+                        ImGui::ColorEdit3("Id", fIntensidadDifusa);
+                        (propiedadesLuzSeleccionada->id)[0] = fIntensidadDifusa[0];
+                        (propiedadesLuzSeleccionada->id)[1] = fIntensidadDifusa[1];
+                        (propiedadesLuzSeleccionada->id)[2] = fIntensidadDifusa[2];
+
+                        // Intensidad especular (Is)
+                        float fIntensidadEspecular[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->is)[0],
+                            (propiedadesLuzSeleccionada->is)[1],
+                            (propiedadesLuzSeleccionada->is)[2]
+                        };
+                        ImGui::ColorEdit3("Is", fIntensidadEspecular);
+                        (propiedadesLuzSeleccionada->is)[0] = fIntensidadEspecular[0];
+                        (propiedadesLuzSeleccionada->is)[1] = fIntensidadEspecular[1];
+                        (propiedadesLuzSeleccionada->is)[2] = fIntensidadEspecular[2];
+
+                        break;
+                    }
+                    case PAG::Direccional: {
+                        // Luz direccional
+                        // Dirección de la luz
+                        ImGui::Text("Dir X: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##x", &propiedadesLuzSeleccionada->dir[0] );
+
+                        ImGui::Text("Dir Y: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##y", &propiedadesLuzSeleccionada->dir[1] );
+
+                        ImGui::Text("Dir Z: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##z", &propiedadesLuzSeleccionada->dir[2] );
+
+                        // Intensidad difusa (Id)
+                        float fIntensidadDifusa[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->id)[0],
+                            (propiedadesLuzSeleccionada->id)[1],
+                            (propiedadesLuzSeleccionada->id)[2]
+                        };
+                        ImGui::ColorEdit3("Id", fIntensidadDifusa);
+                        (propiedadesLuzSeleccionada->id)[0] = fIntensidadDifusa[0];
+                        (propiedadesLuzSeleccionada->id)[1] = fIntensidadDifusa[1];
+                        (propiedadesLuzSeleccionada->id)[2] = fIntensidadDifusa[2];
+
+                        // Intensidad especular (Is)
+                        float fIntensidadEspecular[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->is)[0],
+                            (propiedadesLuzSeleccionada->is)[1],
+                            (propiedadesLuzSeleccionada->is)[2]
+                        };
+                        ImGui::ColorEdit3("Is", fIntensidadEspecular);
+                        (propiedadesLuzSeleccionada->is)[0] = fIntensidadEspecular[0];
+                        (propiedadesLuzSeleccionada->is)[1] = fIntensidadEspecular[1];
+                        (propiedadesLuzSeleccionada->is)[2] = fIntensidadEspecular[2];
+                        break;
+                    }
+                    case PAG::Focal: {
+                        // Luz focal
+
+                        // Posición de la luz
+                        ImGui::Text("Pos X: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##x", &propiedadesLuzSeleccionada->pos[0] );
+
+                        ImGui::Text("Pos Y: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##y", &propiedadesLuzSeleccionada->pos[1] );
+
+                        ImGui::Text("Pos Z: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##z", &propiedadesLuzSeleccionada->pos[2] );
+
+                        // Dirección de la luz
+                        ImGui::Text("Dir X: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##xx", &propiedadesLuzSeleccionada->dir[0] );
+
+                        ImGui::Text("Dir Y: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##yy", &propiedadesLuzSeleccionada->dir[1] );
+
+                        ImGui::Text("Dir Z: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##zz", &propiedadesLuzSeleccionada->dir[2] );
+
+                        // Ángulo de apertura (gamma)
+                        ImGui::Text("Gamma: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##g", &propiedadesLuzSeleccionada->gamma );
+
+                        // Intensidad difusa (Id)
+                        float fIntensidadDifusa[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->id)[0],
+                            (propiedadesLuzSeleccionada->id)[1],
+                            (propiedadesLuzSeleccionada->id)[2]
+                        };
+                        ImGui::ColorEdit3("Id", fIntensidadDifusa);
+                        (propiedadesLuzSeleccionada->id)[0] = fIntensidadDifusa[0];
+                        (propiedadesLuzSeleccionada->id)[1] = fIntensidadDifusa[1];
+                        (propiedadesLuzSeleccionada->id)[2] = fIntensidadDifusa[2];
+
+                        // Intensidad especular (Is)
+                        float fIntensidadEspecular[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->is)[0],
+                            (propiedadesLuzSeleccionada->is)[1],
+                            (propiedadesLuzSeleccionada->is)[2]
+                        };
+                        ImGui::ColorEdit3("Is", fIntensidadEspecular);
+                        (propiedadesLuzSeleccionada->is)[0] = fIntensidadEspecular[0];
+                        (propiedadesLuzSeleccionada->is)[1] = fIntensidadEspecular[1];
+                        (propiedadesLuzSeleccionada->is)[2] = fIntensidadEspecular[2];
+
+                        break;
+                }
+                default: {
+                        // Si ha habido algún error pintamos los controles de puntual
+
+                        // Posición de la luz
+                        ImGui::Text("Pos X: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##x", &propiedadesLuzSeleccionada->pos[0] );
+
+                        ImGui::Text("Pos Y: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##y", &propiedadesLuzSeleccionada->pos[1] );
+
+                        ImGui::Text("Pos Z: ");
+                        ImGui::SameLine();
+                        ImGui::InputFloat ( "##z", &propiedadesLuzSeleccionada->pos[2] );
+
+
+                        // Intensidad difusa (Id)
+                        float fIntensidadDifusa[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->id)[0],
+                            (propiedadesLuzSeleccionada->id)[1],
+                            (propiedadesLuzSeleccionada->id)[2]
+                        };
+                        ImGui::ColorEdit3("Id", fIntensidadDifusa);
+                        (propiedadesLuzSeleccionada->id)[0] = fIntensidadDifusa[0];
+                        (propiedadesLuzSeleccionada->id)[1] = fIntensidadDifusa[1];
+                        (propiedadesLuzSeleccionada->id)[2] = fIntensidadDifusa[2];
+
+                        // Intensidad especular (Is)
+                        float fIntensidadEspecular[3] = { // Hay que convertir a array de flotantes para pasarlo a ImGui::ColorEdit3
+                            (propiedadesLuzSeleccionada->is)[0],
+                            (propiedadesLuzSeleccionada->is)[1],
+                            (propiedadesLuzSeleccionada->is)[2]
+                        };
+                        ImGui::ColorEdit3("Is", fIntensidadEspecular);
+                        (propiedadesLuzSeleccionada->is)[0] = fIntensidadEspecular[0];
+                        (propiedadesLuzSeleccionada->is)[1] = fIntensidadEspecular[1];
+                        (propiedadesLuzSeleccionada->is)[2] = fIntensidadEspecular[2];
+
+                        break;
+                    }
+                }
+
+                // Botón de borrado para la luz seleccionada
                 int clickedPos = 0;
                 if (ImGui::Button("Borrar"))
                     clickedPos++;
                 if (clickedPos & 1) {
                     *hayBorradoParticular = true;
                 }
+
+
 
 
             }

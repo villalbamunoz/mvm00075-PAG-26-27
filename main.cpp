@@ -25,9 +25,9 @@ bool boton_izq_raton_pulsado = false;
 double pos_x_raton_ultima_pulsacion_tecla_izq = 0;
 double pos_y_raton_ultima_pulsacion_tecla_izq = 0;
 PAG::TipoLuz tipo_luz_para_anadir = PAG::Puntual;
-PAG::PropiedadesLuz propiedadesLuzParaInsertar;
-PAG::PropiedadesLuz propiedadesLuzSeleccionada;
-int indiceLuzSeleccionada = 0;
+PAG::PropiedadesLuz propiedades_luz_para_insertar;
+PAG::PropiedadesLuz propiedades_luz_seleccionada;
+int indice_luz_seleccionada = 0;
 
 void error_callback ( int errno, const char* desc )
 { std::string aux (desc);
@@ -499,33 +499,33 @@ int main() {
             // -- VENTANA DE ADICIÓN DE LUCES --
 
             bool hayAdicionLuz = false;
-            propiedadesLuzSeleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indiceLuzSeleccionada);
-            PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedadesLuzParaInsertar, &hayAdicionLuz );
+            propiedades_luz_seleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indice_luz_seleccionada);
+            PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedades_luz_para_insertar, &hayAdicionLuz );
             if (hayAdicionLuz) {
                 hayAdicionLuz = false;
                 switch (tipo_luz_para_anadir) {
                     case PAG::Ambiental:
-                        PAG::Renderer::getInstancia().anadirLuzAmbiental(propiedadesLuzParaInsertar.ia);
+                        PAG::Renderer::getInstancia().anadirLuzAmbiental(propiedades_luz_para_insertar.ia);
                         break;
                     case PAG::Puntual:
                         PAG::Renderer::getInstancia().anadirLuzPuntual(
-                            propiedadesLuzParaInsertar.pos,
-                            propiedadesLuzParaInsertar.id,
-                            propiedadesLuzParaInsertar.is);
+                            propiedades_luz_para_insertar.pos,
+                            propiedades_luz_para_insertar.id,
+                            propiedades_luz_para_insertar.is);
                         break;
                     case PAG::Direccional:
                         PAG::Renderer::getInstancia().anadirLuzDireccional(
-                            propiedadesLuzParaInsertar.dir,
-                            propiedadesLuzParaInsertar.id,
-                            propiedadesLuzParaInsertar.is);
+                            propiedades_luz_para_insertar.dir,
+                            propiedades_luz_para_insertar.id,
+                            propiedades_luz_para_insertar.is);
                         break;
                     case PAG::Focal:
                         PAG::Renderer::getInstancia().anadirLuzFocal(
-                            propiedadesLuzParaInsertar.pos,
-                            propiedadesLuzParaInsertar.dir,
-                            propiedadesLuzParaInsertar.gamma,
-                            propiedadesLuzParaInsertar.id,
-                            propiedadesLuzParaInsertar.is);
+                            propiedades_luz_para_insertar.pos,
+                            propiedades_luz_para_insertar.dir,
+                            propiedades_luz_para_insertar.gamma,
+                            propiedades_luz_para_insertar.id,
+                            propiedades_luz_para_insertar.is);
                         break;
                     default:
                         break;
@@ -538,25 +538,27 @@ int main() {
 
             bool hayBorradoGlobalLuces = false;
             bool hayBorradoParticularLuces = false;
-
-
             PAG::GUI::getInstancia().dibujar_ventana_gestion_luces(
                 &hayBorradoGlobalLuces,
                 PAG::Renderer::getInstancia().getNombresLuces(),
-                &indiceLuzSeleccionada,
+                &indice_luz_seleccionada,
                 &hayBorradoParticularLuces,
-                &propiedadesLuzSeleccionada
+                &propiedades_luz_seleccionada,
+                PAG::Renderer::getInstancia().getTipoLuz(indice_luz_seleccionada)
                 );
+
+            // Actualizamos los cambios provocados por la ventana
+            PAG::Renderer::getInstancia().setPropiedadesLuz(indice_luz_seleccionada, propiedades_luz_seleccionada);
             if (hayBorradoGlobalLuces) {
                 PAG::Renderer::getInstancia().borrarTodasLasLuces();
                 hayBorradoGlobalLuces = false;
-                indiceLuzSeleccionada = -1;
+                indice_luz_seleccionada = -1;
             }
 
             if (hayBorradoParticularLuces) {
-                PAG::Renderer::getInstancia().borrarLuz(indiceLuzSeleccionada);
+                PAG::Renderer::getInstancia().borrarLuz(indice_luz_seleccionada);
                 hayBorradoParticularLuces = false;
-                indiceLuzSeleccionada = -1;
+                indice_luz_seleccionada = -1;
             }
 
 

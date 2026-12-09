@@ -78,6 +78,9 @@ namespace PAG {
         std::vector<std::string> getNombresLuces();
         void borrarLuz(int indice);
         PropiedadesLuz getPropiedadesLuz(int indice);
+        TipoLuz getTipoLuz(int indice);
+        Luz* getPunteroLuz(int indice);
+        void setPropiedadesLuz(int indice, PropiedadesLuz propiedades);
 
     };
 } // PAG

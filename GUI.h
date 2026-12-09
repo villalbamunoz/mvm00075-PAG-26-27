@@ -45,7 +45,7 @@ namespace PAG {
             bool* cambiarModoVisualizacion);
         void dibujar_ventana_anadir_luces(TipoLuz* tipoLuz, PropiedadesLuz* propiedadesLuz, bool* hayAdicion);
         void dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
-            int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada);
+            int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada, TipoLuz tipoLuzSeleccionada);
 
         void anadir_mensaje(std::string mensaje);
 

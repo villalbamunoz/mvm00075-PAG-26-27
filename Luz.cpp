@@ -27,7 +27,7 @@ namespace PAG {
     /**
      * @return Un string que indica el tipo de luz.
      */
-    std::string Luz::getTipoLuz() {
+    std::string Luz::getTipoLuzString() {
         switch (tipoLuz) {
             case Ambiental:
                 return "Ambiental";
@@ -42,5 +42,13 @@ namespace PAG {
                 return "Focal";
                 break;
         }
+    }
+
+    /**
+     *
+     * @return Un enumerado que indica el tipo de esta luz
+     */
+    TipoLuz Luz::getTipoLuzEnum() {
+        return tipoLuz;
     }
 } // PAG
