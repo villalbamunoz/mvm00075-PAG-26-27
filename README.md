@@ -141,6 +141,9 @@ Los shaders de las sesiones anteriores siguen inalterados, cada uno perdiendo fu
 
 
 ## Sesión 8
+El diagrama de clases UML actual puede encontrarse en img/sesion_8_diagrama_UML.png
+
+
 ### Uso de la interfaz
 La interfaz cuenta ahora con dos nuevas ventanas. 
 
