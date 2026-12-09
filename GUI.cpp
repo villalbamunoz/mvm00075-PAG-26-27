@@ -852,6 +852,72 @@ namespace PAG {
         ImGui::End ();
     }
 
+    /**
+     * TODO Documentar
+     */
+    void GUI::dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
+        int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada) {
+        // Indicamos la posición de la ventana que vamos a dibujar
+        ImGui::SetNextWindowPos ( ImVec2 (350, 500), ImGuiCond_Once );
+        if ( ImGui::Begin("Gestión de luces")){
+            ImGui::SetWindowSize(ImVec2 (300, 300));
+
+            // La ventana está desplegada
+            ImGui::SetWindowFontScale ( 1.0f ); // Escalamos el texto si fuera necesario
+
+            // --- BOTÓN DE BORRADO DE TODAS LAS LUCES --
+            int clickedPos = 0;
+            if (ImGui::Button("Borrar todas las luces"))
+                clickedPos++;
+            if (clickedPos & 1) {
+                *hayBorradoGlobal = true;
+            }
+
+            // --- SELECTOR DE LUZ ---
+            if (nombresLuces.empty()) {
+                // Si no hay luces para seleccionar, no mostramos opciones
+                ImGui::Text("Añada luces para acceder a estas opciones");
+            } else {
+                // Si sí hay modelos, mostramos opciones
+                // Variables necesarias para el selector de modelo
+                bool changedMRutaModelo;
+
+                // Si no hay una luz seleccionada, cogemos la primera de la lista
+                if (*indiceLuzSeleccionada == -1) {
+                    *indiceLuzSeleccionada = 0;
+                }
+
+                // Creamos el combo selector como tal
+                if (ImGui::BeginCombo("##Luz", nombresLuces[*indiceLuzSeleccionada].c_str(), 0)) {
+                    for (int i = 0; i < nombresLuces.size(); ++i) {
+                        const bool isSelected = (*indiceLuzSeleccionada == i);
+                        if (ImGui::Selectable(nombresLuces[i].c_str(), isSelected)) {
+                            *indiceLuzSeleccionada = i;
+                        }
+
+                        if (isSelected) {
+                            ImGui::SetItemDefaultFocus();
+                        }
+                    }
+                    ImGui::EndCombo();
+                }
+
+                // -- CONTROLES PARA LA LUZ SELECCIONADA --
+                int clickedPos = 0;
+                if (ImGui::Button("Borrar"))
+                    clickedPos++;
+                if (clickedPos & 1) {
+                    *hayBorradoParticular = true;
+                }
+
+
+            }
+
+        }
+        // Si la ventana no está desplegada, Begin devuelve false
+        ImGui::End ();
+    }
+
     /*
      * Añade una cadena de texto a los mensajes de la ventana dedicada a ello
      * @param mensaje: cadena a añadir

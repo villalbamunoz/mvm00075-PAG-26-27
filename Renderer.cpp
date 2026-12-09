@@ -66,8 +66,10 @@ namespace PAG {
 
         // Renderizamos con la primera luz
         // Recorremos los modelos y refrescamos cada uno, pasando la matriz compuesta y la luz como parámetro
-        for (int i = 0; i < modelosEnEscena.size(); ++i) {
-            modelosEnEscena[i].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[0]);
+        if (lucesEnEscena.size() > 0) {
+            for (int i = 0; i < modelosEnEscena.size(); ++i) {
+                modelosEnEscena[i].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[0]);
+            }
         }
 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -167,7 +169,7 @@ namespace PAG {
         anadirLuzAmbiental({0.1,0.1,0.1});
         // anadirLuzFocal({0,1,0}, {0,-1,0}, 45, {1,0,0}, {1,0,0});
         // anadirLuzDireccional({-1,0,0},{1,1,1}, {1,1,1});
-        anadirLuzPuntual({0,0,2},{1,1,1}, {1,1,1});
+        // anadirLuzPuntual({0,0,2},{1,1,1}, {1,1,1});
     }
 
     /**
@@ -373,6 +375,52 @@ namespace PAG {
             glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
         }
 
+
+    }
+
+    /**
+     * TODO Documentar
+     */
+    void Renderer::borrarTodasLasLuces() {
+        lucesEnEscena.clear();
+        lucesEnEscena.erase(lucesEnEscena.begin(), lucesEnEscena.end());
+    }
+
+    /**
+     * Devuelve un vector de string con identificadores de las luces de la escena (índice + tipo de luz) de forma legible
+     * @return
+     */
+    std::vector<std::string> Renderer::getNombresLuces() {
+        std::vector<std::string> nombres;
+        for (int i = 0; i < lucesEnEscena.size(); ++i) {
+            // Concatenamos el índice con el tipo de luz
+            std::string cadena = std::to_string(i);
+            cadena.append(". "); // Para hacerlo más legible
+            cadena.append(lucesEnEscena[i].getTipoLuz());
+            nombres.push_back(cadena);
+        }
+        return nombres;
+    }
+
+    /**
+     * Elimina una luz de escena dado su índice en la ED
+     * @param indice Índice en la ED de luces que la luz que queremos borrar
+     */
+    void Renderer::borrarLuz(int indice) {
+        lucesEnEscena.erase(lucesEnEscena.begin() + indice);
+    }
+
+    /**
+     * TODO Documentar
+     * @param indice
+     * @return
+     */
+    PropiedadesLuz Renderer::getPropiedadesLuz(int indice) {
+        if (indice == -1) {
+            return PropiedadesLuz();
+        } else {
+            return lucesEnEscena[indice].getPropiedades();
+        }
 
     }
 }

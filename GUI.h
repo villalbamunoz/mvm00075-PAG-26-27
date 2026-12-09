@@ -44,6 +44,8 @@ namespace PAG {
             glm::vec3* colorAmbiente, glm::vec3* colorDifuso, glm::vec3* colorEspecular, glm::float32* exponenteEspecular,
             bool* cambiarModoVisualizacion);
         void dibujar_ventana_anadir_luces(TipoLuz* tipoLuz, PropiedadesLuz* propiedadesLuz, bool* hayAdicion);
+        void dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
+            int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada);
 
         void anadir_mensaje(std::string mensaje);
 

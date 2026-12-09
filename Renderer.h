@@ -74,6 +74,10 @@ namespace PAG {
         void anadirLuzDireccional(glm::vec3 dir, glm::vec3 id, glm::vec3 is);
         void anadirLuzFocal(glm::vec3 pos, glm::vec3 dir, glm::float32 gamma, glm::vec3 id, glm::vec3 is);
         void anadirLucesPredeterminadas();
+        void borrarTodasLasLuces();
+        std::vector<std::string> getNombresLuces();
+        void borrarLuz(int indice);
+        PropiedadesLuz getPropiedadesLuz(int indice);
 
     };
 } // PAG

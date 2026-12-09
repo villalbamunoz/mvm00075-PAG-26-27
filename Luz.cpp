@@ -23,4 +23,24 @@ namespace PAG {
                 break;
         }
     }
+
+    /**
+     * @return Un string que indica el tipo de luz.
+     */
+    std::string Luz::getTipoLuz() {
+        switch (tipoLuz) {
+            case Ambiental:
+                return "Ambiental";
+                break;
+            case Puntual:
+                return "Puntual";
+                break;
+            case Direccional:
+                return "Direccional";
+                break;
+            case Focal:
+                return "Focal";
+                break;
+        }
+    }
 } // PAG

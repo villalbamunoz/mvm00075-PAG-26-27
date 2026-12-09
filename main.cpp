@@ -26,6 +26,8 @@ double pos_x_raton_ultima_pulsacion_tecla_izq = 0;
 double pos_y_raton_ultima_pulsacion_tecla_izq = 0;
 PAG::TipoLuz tipo_luz_para_anadir = PAG::Puntual;
 PAG::PropiedadesLuz propiedadesLuzParaInsertar;
+PAG::PropiedadesLuz propiedadesLuzSeleccionada;
+int indiceLuzSeleccionada = 0;
 
 void error_callback ( int errno, const char* desc )
 { std::string aux (desc);
@@ -416,11 +418,11 @@ int main() {
 
 
             bool hayTransformacion = false;
-            bool hayBorrado = false;
+            bool hayBorradoModelo = false;
             PAG::GUI::getInstancia().dibujar_ventana_transformacion_y_borrado(
                 PAG::Renderer::getInstancia().getRutasModelos(),
                 &hayTransformacion,
-                &hayBorrado,
+                &hayBorradoModelo,
                 &transformacion_modelado,
                 &sentido_transformacion_modelado,
                 &ruta_obj_seleccionado
@@ -430,11 +432,11 @@ int main() {
                     transformacion_modelado, sentido_transformacion_modelado);
                 hayTransformacion = false; // Volvemos a colocar a false, para no aplicar la misma transformación en bucle
             }
-            if (hayBorrado) {
+            if (hayBorradoModelo) {
                 PAG::Renderer::getInstancia().borrarModelo(ruta_obj_seleccionado);
 
                 // Recuperamos el valor inicial
-                hayBorrado = false;
+                hayBorradoModelo = false;
 
                 // Dejamos como seleccionado el primer modelo de la lista, si lo hay
                 std::vector<std::string> rutas = PAG::Renderer::getInstancia().getRutasModelos();
@@ -497,6 +499,7 @@ int main() {
             // -- VENTANA DE ADICIÓN DE LUCES --
 
             bool hayAdicionLuz = false;
+            propiedadesLuzSeleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indiceLuzSeleccionada);
             PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedadesLuzParaInsertar, &hayAdicionLuz );
             if (hayAdicionLuz) {
                 hayAdicionLuz = false;
@@ -528,6 +531,36 @@ int main() {
                         break;
                 }
             }
+
+
+            // ---------------------------------------------------------------------------------------------------------
+            // -- VENTANA DE GESTIÓN DE LUCES --
+
+            bool hayBorradoGlobalLuces = false;
+            bool hayBorradoParticularLuces = false;
+
+
+            PAG::GUI::getInstancia().dibujar_ventana_gestion_luces(
+                &hayBorradoGlobalLuces,
+                PAG::Renderer::getInstancia().getNombresLuces(),
+                &indiceLuzSeleccionada,
+                &hayBorradoParticularLuces,
+                &propiedadesLuzSeleccionada
+                );
+            if (hayBorradoGlobalLuces) {
+                PAG::Renderer::getInstancia().borrarTodasLasLuces();
+                hayBorradoGlobalLuces = false;
+                indiceLuzSeleccionada = -1;
+            }
+
+            if (hayBorradoParticularLuces) {
+                PAG::Renderer::getInstancia().borrarLuz(indiceLuzSeleccionada);
+                hayBorradoParticularLuces = false;
+                indiceLuzSeleccionada = -1;
+            }
+
+
+
 
         } catch (std::exception &e) {
             PAG::GUI::getInstancia().anadir_mensaje(e.what());
