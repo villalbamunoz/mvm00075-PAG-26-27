@@ -1,7 +1,5 @@
 #include "AplicadorLuzFocal.h"
 
-#include <iostream> // TODO Borrar
-
 namespace PAG {
     void AplicadorLuzFocal::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
 

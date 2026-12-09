@@ -4,8 +4,8 @@
 
 namespace PAG {
     /**
-     * TODO Documentar
-     * @param programShader
+     * Aplica esta luz a la escena usando el shader indicado
+     * @param programShader Puntero al objeto ProgramShader que contiene la información a usar en el renderizado
      */
     void Luz::aplicarLuz(ProgramShader *programShader) {
         switch (tipoLuz) {

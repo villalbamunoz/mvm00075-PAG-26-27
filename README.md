@@ -140,5 +140,24 @@ El fragment shader cuenta ahora con la subrutina `fCalcularColor`, que tiene dos
 Los shaders de las sesiones anteriores siguen inalterados, cada uno perdiendo funcionalidad a medida que retrocedemos.
 
 
+## Sesión 8
+### Uso de la interfaz
+La interfaz cuenta ahora con dos nuevas ventanas. 
+
+La primera, "Añadir luces", nos permite añadir nuevas luces a la escena. Podemos elegir el tipo usando un desplegable. Según esta selección aparecerán exclusivamente los parámetros necesarios para construir ese tipo de luz. Los valores numéricos se escriben directamente como texto y los colores se eligen con un widget estándar de ImGUI. Una vez colocados los parámetros deseados, pulsamos el botón "Añadir luz" para insertarla en la escena.
+
+En segundo lugar, "Gestión de luces" ofrece funciones de borrado y editado de las luces que se encuentran actualmente en la escena. Con el botón "Borrar todas las luces" se eliminan todas ellas, de modo que solo se verá el color de borrado del frame buffer. Lo siguiente que aparece es un selector de luces. Desde él podemos elegir la luz de la escena sobre la que aplicaremos las siguientes funcionalidades. Las luces se nombran con un índice único seguido del tipo de luz que son. Posteriormente, al igual que con la ventana de adición de luces, según el tipo de luz seleccionado se muestran exclusivamente los parámetros asociados a ese tipo de luz. Estos tendrán desde el principio los valores actuales de la luz seleccionada y al editarlos esta se modificará en directo. Tras estos controles se encuentra el botón "Borrar", para eliminar la luz seleccionada de la escena.
+
+### Integración de luces
+Se ha seguido el patrón estrategia proporcionado en el guión de la práctica. La clase `Renderer` tiene un vector de la clase `Luz`, siendo estas las luces existentes actualmente en la escena. La clase `Luz` tiene un enumerado indicando su tipo (definido como todos los enumerados en el fichero dedicado `enumerados.h`), un objeto propiedades y un aplicador de cada tipo. Cada aplicador implementa la interfaz `AplicadorLuz`, que les fuerza a tener un método `aplicarLuz()`, que cada uno implementa de forma diferente según su tipo.
+
+### Rendering multipasada
+En el método `Renderer::refrescar_escena()` observamos este funcionamiento. En mi práctica, la responsabilidad de refrescar los modelos recae cada uno de ellos, de modo que, hasta ahora, la función `Renderer::refrescar_escena()` recorría todos los modelos de la escena y llamaba a su método `refrescarModelo()`, que ahora tiene como nuevo parámetro la luz que debe de usarse. Para implementar el rendering multipasada, seguimos los siguientes pasos:
+- Comprobamos si tenemos luces:
+  - En caso positivo, modificamos la función de blending para la primera luz, y refrescamos todos los modelos con dicha luz.
+  - Cambiamos la función de blending para el resto de luces.
+  - Refrescamos todos los modelos con cada una de las luces restantes (desde el segundo en adelante). 
+
+
 
 

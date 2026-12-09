@@ -561,9 +561,6 @@ int main() {
                 indice_luz_seleccionada = -1;
             }
 
-
-
-
         } catch (std::exception &e) {
             PAG::GUI::getInstancia().anadir_mensaje(e.what());
         }

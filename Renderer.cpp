@@ -163,10 +163,13 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Añade a la escena luces por defecto, para ver el funcionamiento de estas directamente al abrir la aplicación,
+     * sin tener que pasar por la ventana de adición
      */
     void Renderer::anadirLucesPredeterminadas() {
         anadirLuzAmbiental({0.1,0.1,0.1});
+
+        // Podemos descomentar estas líneas para añadir otras luces
         // anadirLuzFocal({0,1,0}, {0,-1,0}, 45, {1,0,0}, {1,0,0});
         // anadirLuzDireccional({-1,0,0},{1,1,1}, {1,1,1});
         // anadirLuzPuntual({0,0,2},{1,1,1}, {1,1,1});
@@ -209,7 +212,8 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Añade una luz ambiental a la escena. Se permiten varias luces ambientales
+     * @param ia Color de la luz
      */
     void Renderer::anadirLuzAmbiental(glm::vec3 ia) {
         PropiedadesLuz propiedades(ia,  {0,0,0}, {0,0,0},{0,0,0},{0,0,0}, 0);
@@ -218,7 +222,10 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Añade una luz direccional a la escena
+     * @param dir Vector dirección de la luz. Recordamos que parte "desde fuera" de la escena
+     * @param id Color difuso de la luz
+     * @param is Color especular de la luz
      */
     void Renderer::anadirLuzDireccional(glm::vec3 dir, glm::vec3 id, glm::vec3 is) {
         PropiedadesLuz propiedades({0,0,0},  id, is,{0,0,0},dir, 0);
@@ -227,8 +234,11 @@ namespace PAG {
     }
 
     /**
-         * TODO Documentar
-         */
+     * Añade una luz puntual a la escena
+     * @param pos Posición de la luz
+     * @param id Color difuso de la luz
+     * @param is Color especular de la luz
+     */
     void Renderer::anadirLuzPuntual(glm::vec3 pos, glm::vec3 id, glm::vec3 is) {
         PropiedadesLuz propiedades({0,0,0},  id, is,pos,{0,0,0}, 0);
         Luz nuevaLuz(Puntual, propiedades);
@@ -236,7 +246,12 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Añade una luz focal a la escena
+     * @param pos Posición de la luz
+     * @param dir Dirección de la luz
+     * @param gamma Amplitud del ángulo del foco
+     * @param id Color difuso de la luz
+     * @param is Color especular de la luz
      */
     void Renderer::anadirLuzFocal(glm::vec3 pos, glm::vec3 dir, glm::float32 gamma, glm::vec3 id, glm::vec3 is) {
         PropiedadesLuz propiedades({0,0,0},  id, is,pos,dir, gamma);
@@ -379,7 +394,7 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Elimina todas las luces de la escena
      */
     void Renderer::borrarTodasLasLuces() {
         lucesEnEscena.clear();
@@ -411,8 +426,8 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
-     * @param indice
+     * Devuelve las propiedades correspondiente a la luz que se encuentra en el índice indicado
+     * @param indice Índice donde se encuentra la luz objetivo.
      * @return
      */
     PropiedadesLuz Renderer::getPropiedadesLuz(int indice) {
@@ -424,9 +439,8 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
-     * @param indice
-     * @return
+     * Devuelve el tipo de lu (en enumerado) correspondiente a la luz que se encuentra en el índice indicado
+     * @param indice Índice donde se encuentra la luz objetivo.
      */
     TipoLuz Renderer::getTipoLuz(int indice) {
         if (indice == -1) {
@@ -445,9 +459,9 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
-     * @param indice
-     * @param propiedades
+     * Establece las propiedades dadas a la luz que se encuentra en el índice dado
+     * @param indice Índice donde se encuentra la luz objetivo.
+     * @param propiedades Nuevas propiedades a asignar a la luz
      */
     void Renderer::setPropiedadesLuz(int indice, PropiedadesLuz propiedades) {
         if (indice != -1) {

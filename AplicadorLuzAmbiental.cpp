@@ -1,7 +1,5 @@
 #include "AplicadorLuzAmbiental.h"
 
-#include <iostream> // TODO Borrar
-
 namespace PAG {
     void AplicadorLuzAmbiental::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
 

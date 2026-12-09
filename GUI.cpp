@@ -592,8 +592,8 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
-     * @param tipoLuz
+     * Dibuja la ventana de adición de nuevas luces.
+     * @param tipoLuz Puntero a objeto TipoLuz que será alterado desde la función si el usuario cambia el tipo de luz a insertar
      * @param propiedadesLuz Puntero a clase PropiedadesLuz que contendrá la información sobre la luz a añadir.
      * @param hayAdicion Puntero a booleano que la función pondrá a True si el usuario ha elegido añadir una luz
      */
@@ -853,11 +853,17 @@ namespace PAG {
     }
 
     /**
-     * TODO Documentar
+     * Dibuja la ventana de gestión de luces en escena
+     * @param hayBorradoGlobal Puntero a booleano que pondremos a True cuando el usuario haya seleccionado borrar todas las luces de la escena
+     * @param nombresLuces Vector de cadenas de caracteres que se mostrarán como luces para seleccionar
+     * @param indiceLuzSeleccionada Puntero a entero cuyo valor variaremos según la luz que el usuario elija
+     * @param hayBorradoParticular Puntero a booleano que pondremos a True cuando el usuario haya seleccionado borrar una de las luces de la escena
+     * @param propiedadesLuzSeleccionada Puntero a PropiedadesLuz cuyo valor variaremos según las propiedades que el usuario seleccione
+     * @param tipoLuzSeleccionada Tipo de luz de la que se encuentra en la posición indiceLuzSeleccionada en la ED de luces en la escena.
      */
     void GUI::dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
-        int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada,
-        TipoLuz tipoLuzSeleccionada) {
+                                            int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada,
+                                            TipoLuz tipoLuzSeleccionada) {
         // Indicamos la posición de la ventana que vamos a dibujar
         ImGui::SetNextWindowPos ( ImVec2 (350, 500), ImGuiCond_Once );
         if ( ImGui::Begin("Gestión de luces")){
