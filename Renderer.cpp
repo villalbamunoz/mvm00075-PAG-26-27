@@ -468,4 +468,20 @@ namespace PAG {
             lucesEnEscena[indice].setPropiedades(propiedades);
         }
     }
+
+    /**
+     * Carga la ruta a imagen indicada como textura al modelo en escena que tenga la ruta indicada
+     * @param rutaImgTextura Cadena de caracteres que indica la ruta donde se encuentra la imagen que queremos cargar
+     * @param rutaModelo Cadena de caracteres que indica la ruta donde se encuentra el modelo donde queremos cargar la textura
+     */
+    void Renderer::cargarTexturaEnModelo(std::string rutaImgTextura, std::string rutaModelo) {
+        std::vector<Modelo>::iterator it;
+        for (it = modelosEnEscena.begin(); it != modelosEnEscena.end(); ++it) {
+            if (it->getRuta() == rutaModelo) {
+                break;
+            }
+        }
+        // Cargamos la textura en el modelo
+        it->cargarTextura(rutaImgTextura);
+    }
 }

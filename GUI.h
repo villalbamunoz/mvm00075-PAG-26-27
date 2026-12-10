@@ -42,7 +42,7 @@ namespace PAG {
         void dibujar_ventana_carga_modelos(std::string* rutaModelo, std::string* nombreShaders);
         void dibujar_ventana_material(std::vector<std::string> rutasModelos, std::string* rutaModeloSeleccionado,
             glm::vec3* colorAmbiente, glm::vec3* colorDifuso, glm::vec3* colorEspecular, glm::float32* exponenteEspecular,
-            bool* cambiarModoVisualizacion);
+            bool* cambiarModoVisualizacion, bool* hayCargaTextura,  std::string* rutaTexturaParaCargar);
         void dibujar_ventana_anadir_luces(TipoLuz* tipoLuz, PropiedadesLuz* propiedadesLuz, bool* hayAdicion);
         void dibujar_ventana_gestion_luces(bool *hayBorradoGlobal, std::vector<std::string> nombresLuces,
             int* indiceLuzSeleccionada, bool* hayBorradoParticular, PropiedadesLuz* propiedadesLuzSeleccionada, TipoLuz tipoLuzSeleccionada);

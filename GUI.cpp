@@ -466,7 +466,7 @@ namespace PAG {
     }
 
     /**
-     * Dibuja la ventana de gestión de material
+     * Dibuja la ventana de gestión de material // TODO Actualizar esta documentación según los cambios de la sesión 9
      * @param rutasModelos Vector de strings con las rutas a los modelos cargados actualmente
      * @param rutaModeloSeleccionado Puntero a string en el que introduciremos la ruta al modelo seleccionado por el usuario
      * @param colorAmbiente Puntero al color ambiente del material del modelo seleccionado actualmente
@@ -478,7 +478,7 @@ namespace PAG {
      */
     void GUI::dibujar_ventana_material(std::vector<std::string> rutasModelos, std::string *rutaModeloSeleccionado,
                                        glm::vec3* colorAmbiente, glm::vec3* colorDifuso, glm::vec3* colorEspecular, glm::float32* exponenteEspecular,
-                                       bool* cambiarModoVisualizacion) {
+                                       bool* cambiarModoVisualizacion, bool* hayCargaTextura, std::string* rutaTexturaParaCargar) {
 
         // Indicamos la posición de la ventana que vamos a dibujar
         ImGui::SetNextWindowPos ( ImVec2 (700, 335), ImGuiCond_Once );
@@ -571,11 +571,39 @@ namespace PAG {
                 ImGui::InputFloat ( "##", exponenteEspecular );
 
 
+                // --- BOTÓN DE SELECCIÓN DE TEXTURA ---
+                int clickedPosTextura = 0;
+                if (ImGui::Button("Cargar textura"))
+                    clickedPosTextura++;
+                if (clickedPosTextura & 1)
+                {
+                    dialogoSeleccionArchivos.Open();
+                    // Con estas líneas podríamos incluir feedback visual por pantalla
+                    // ImGui::SameLine();
+                    // ImGui::Text("Textura cargada");
+
+                }
+
+                dialogoSeleccionArchivos.SetTitle("Selección de fichero PNG de texturas");
+                dialogoSeleccionArchivos.SetTypeFilters({ ".png" });
+
+                dialogoSeleccionArchivos.Display();
+
+                if(dialogoSeleccionArchivos.HasSelected())
+                {
+                    // Añadimos el modelo a la escena
+                    *rutaTexturaParaCargar = dialogoSeleccionArchivos.GetSelected().string();
+                    *hayCargaTextura = true;
+
+                    // Limpiamos la selección
+                    dialogoSeleccionArchivos.ClearSelected();
+                }
+
                 // --- BOTÓN DE MODO DE VISUALIZACIÓN --
-                int clickedPos = 0;
+                int clickedPosVisualizacion = 0;
                 if (ImGui::Button("Cambiar modo de visualización"))
-                    clickedPos++;
-                if (clickedPos & 1)
+                    clickedPosVisualizacion++;
+                if (clickedPosVisualizacion & 1)
                 {
                     *cambiarModoVisualizacion = true;
                     // Con estas líneas podríamos incluir feedback visual por pantalla

@@ -35,7 +35,7 @@ namespace PAG {
         glm::float32 distTraslacion = 0.01f;
 
         // Shaders que se usarán al añadir los modelos predeterminados
-        std::string shaderPredeterminados = "pag08";
+        std::string shaderPredeterminados = "pag09";
 
         // Modo de visualización de la aplicación. GL_FILL = true, GL_LINE = false
         bool modoVisualizacion = true;
@@ -67,6 +67,7 @@ namespace PAG {
         void borrarModelo(std::string ruta);
         Modelo* getReferenciaModelo(std::string ruta);
         std::string getRutaPrimerModelo();
+        void cargarTexturaEnModelo(std::string rutaImgTextura, std::string rutaModelo);
 
         // Gestión de luces
         void anadirLuzAmbiental(glm::vec3 ia);

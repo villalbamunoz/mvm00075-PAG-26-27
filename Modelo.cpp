@@ -9,11 +9,14 @@ namespace PAG {
     Modelo::~Modelo() {}
 
     void Modelo::liberarRecursos() {
-        if ( idVBOcoordenadas != 0 )
-        { glDeleteBuffers ( 1, &idVBOcoordenadas );
+        if ( idVBOcoordenadasGeometricas != 0 )
+        { glDeleteBuffers ( 1, &idVBOcoordenadasGeometricas );
         }
         if ( idVBOnormales != 0 )
         { glDeleteBuffers ( 1, &idVBOnormales );
+        }
+        if ( idVBOcoordenadasTextura != 0 )
+        { glDeleteBuffers ( 1, &idVBOcoordenadasTextura );
         }
         if ( idIBO != 0 )
         { glDeleteBuffers ( 1, &idIBO );
@@ -21,6 +24,8 @@ namespace PAG {
         if ( idVAO != 0 )
         { glDeleteVertexArrays ( 1, &idVAO );
         }
+
+        glDeleteTextures(1, &idTextura);
         delete programShader;
     }
 
@@ -244,8 +249,19 @@ namespace PAG {
                 // las ED correspondientes
                 vertices.push_back({ mesh->mVertices[j].x, mesh->mVertices[j].y, mesh->mVertices[j].z});
 
-                // Guardamos una normal por vértices
+                // Guardamos una normal por vértice
                 normales.push_back({ mesh->mNormals[j].x, mesh->mNormals[j].y, mesh->mNormals[j].z});
+
+                // Guardamos las coordenadas de textura del vértice, si las tiene
+                if(mesh->mTextureCoords[j]) // Comprobamos si el modelo tiene coordenadas de textura
+                {
+                    coordenadasDeTextura.push_back({mesh->mTextureCoords[0][j].x, mesh->mTextureCoords[0][j].y});
+                }
+                else {
+                    // Si no hay coordenadas de textura, se dejan a 0
+                    coordenadasDeTextura.push_back(glm::vec2(0.0f, 0.0f));
+                }
+
             }
 
 
@@ -292,10 +308,10 @@ namespace PAG {
         glBindVertexArray ( idVAO );
 
         // ------ VBOs ------
-        // VBO de coordenadas
-        // Creamos el VBO de "coordenadas" y lo enlazamos A partir de aquí, todas las órdenes se refieren a él
-        glGenBuffers ( 1, &idVBOcoordenadas );
-        glBindBuffer ( GL_ARRAY_BUFFER, idVBOcoordenadas );
+        // VBO de coordenadas geométricas
+        // Creamos el VBO de coordenadas geométricas y lo enlazamos A partir de aquí, todas las órdenes se refieren a él
+        glGenBuffers ( 1, &idVBOcoordenadasGeometricas );
+        glBindBuffer ( GL_ARRAY_BUFFER, idVBOcoordenadasGeometricas );
 
         // Entregamos la información para añadir al VBO el atributo "coordenadas"
         glBufferData ( GL_ARRAY_BUFFER, vertices.size() * sizeof(glm::vec3), &vertices.front(), GL_STATIC_DRAW );
@@ -304,7 +320,7 @@ namespace PAG {
         // Usamos el índice 0 para indicar atributo "coordenadas"
         glVertexAttribPointer ( 0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr );
 
-        // Activamos el atributo "coordenadas" almacenado en el VBO
+        // Activamos el atributo coordenadas geométricas almacenado en el VBO
         glEnableVertexAttribArray ( 0 );
 
 
@@ -322,6 +338,23 @@ namespace PAG {
 
         // Activamos el atributo normal almacenado en el VBO
         glEnableVertexAttribArray ( 1 );
+
+
+        // VBO de coordenadas de textura
+        // Creamos el VBO de coordenadas de textura y lo enlazamos A partir de aquí, todas las órdenes se refieren a él
+        glGenBuffers ( 1, &idVBOcoordenadasTextura );
+        glBindBuffer ( GL_ARRAY_BUFFER, idVBOcoordenadasTextura );
+
+        // Entregamos la información para añadir al VBO el atributo normal
+        glBufferData ( GL_ARRAY_BUFFER, coordenadasDeTextura.size() * sizeof(glm::vec2), &coordenadasDeTextura.front(), GL_STATIC_DRAW );
+
+        // Indicamos a OpenGL cómo están organizados los datos del atributo normal de vértice en el VBO activo
+        // Usamos el índice 2 para indicar atributo coordenadas de textura
+        glVertexAttribPointer ( 2, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), nullptr );
+
+        // Activamos el atributo normal almacenado en el VBO
+        glEnableVertexAttribArray ( 2 );
+
 
 
         // ------ IBO ------
@@ -413,6 +446,79 @@ namespace PAG {
 
         // Comenzamos el proceso de rendering
         glDrawElements ( GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, nullptr );
+
+    }
+
+    /**
+     * Pasa la imagen encontrada en la ruta que tenemos guardada como textura a OpenGL. Debe ejecutarse una sola vez por imagen de textura,
+     * cuando el usuario lo solicite, no en cada refresco de imagen.
+     * @param rutaImagenTextura Cadena de caracteres que indica la ruta donde se encuentra la imagen que queremos cargar
+     */
+    void Modelo::cargarTextura(std::string rutaImagenTextura) {
+        std::vector<unsigned char> pixelesImagenTextura;
+        unsigned anchoImgTextura = 0;
+        unsigned altoImgTextura = 0;
+        // --- CARGA DE LA IMAGEN DESDE DISCO ---
+        // Carga un archivo png de disco https://lodev.org/lodepng
+        unsigned error = lodepng::decode (pixelesImagenTextura, anchoImgTextura, altoImgTextura, rutaImagenTextura);
+        if (error)
+        { std::string mensaje = "[Modelo::cargarTextura] " + rutaImagenTextura + " no se pudo cargar";
+        throw std::runtime_error ( mensaje );
+        }
+        // La textura se carga del revés, así que vamos a darle la vuelta
+        unsigned char *imgPtr = &pixelesImagenTextura[0];
+        int numeroDeComponentesDeColor = 4;
+        int incrementoAncho = anchoImgTextura * numeroDeComponentesDeColor; // Ancho en bytes
+        unsigned char* top = nullptr;
+        unsigned char* bot = nullptr;
+        unsigned char temp = 0;
+
+        for (int i = 0; i < altoImgTextura / 2; i++)
+        { top = imgPtr + i * incrementoAncho;
+            bot = imgPtr + (altoImgTextura - i - 1) * incrementoAncho;
+            for (int j = 0; j < incrementoAncho; j++)
+            { temp = *top;
+                *top = *bot;
+                *bot = temp;
+                ++top;
+                ++bot;
+            }
+        }
+
+        // TODO Borrar
+        std::cout <<  ">>>>>>>>> SE HAN CARGADO LAS COORDENADAS de: " << rutaImagenTextura << std::endl;
+
+        for (int i = 0; i < coordenadasDeTextura.size(); ++i) {
+            std::cout << coordenadasDeTextura[i].x << coordenadasDeTextura[i].y << std::endl;
+        }
+
+
+        std::cout << std::endl<< std::endl<< std::endl;
+
+        // --- PASO DE LA TEXTURA A OPENGL ---
+        // Creación de ED de OpenGL para la textura
+        glGenTextures ( 1, &idTextura );
+
+        // Activamos nuestra textura. A partir de aquí, todas las órdenes van referidas a ella
+        glBindTexture ( GL_TEXTURE_2D, idTextura );
+
+        // Configuramos como queremos que OpenGL aplique la textura
+        // Cómo resolver la minificación. En este caso, le decimos que utilice mipmaps, y que aplique interpolación lineal
+        glTexParameteri ( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+        // Cómo resolver la magnificación. En este caso, le decimos que utilice mipmaps, y que aplique interpolación lineal
+        glTexParameteri ( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+        // Cómo pasar de coordenadas de textura a coordenadas en el espacio de la textura en horizontal
+        glTexParameteri ( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,  GL_REPEAT );
+        // Cómo pasar de coordenadas de textura a coordenadas en el espacio de la textura en vertical
+        glTexParameteri ( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,  GL_REPEAT );
+
+
+        // Transferimos la información de la imagen. En este caso, la imagen está guardada en std::vector _pixels;
+        glTexImage2D ( GL_TEXTURE_2D, 0, GL_RGBA, anchoImgTextura, altoImgTextura, 0, GL_RGBA, GL_UNSIGNED_BYTE, (GLvoid*) pixelesImagenTextura.data () );
+
+        // Indicamos a OpenGL que genere los mipmaps para la imagen de textura:
+        glGenerateMipmap ( GL_TEXTURE_2D );   // Genera los mipmaps para la textura actualmente activa
+
 
     }
 } // PAG

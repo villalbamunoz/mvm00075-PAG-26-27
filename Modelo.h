@@ -11,6 +11,7 @@
 #include "enumerados.h"
 #include "Material.h"
 #include "Luz.h"
+#include "lodepng.h"
 
 namespace PAG {
 
@@ -18,7 +19,7 @@ namespace PAG {
     private:
         std::string rutaOBJ;
         ProgramShader* programShader = nullptr;
-        std::string nombreShaders = "pag08"; // Aquí incluimos los shaders predeterminados
+        std::string nombreShaders;
         glm::mat4 matrizTransformacionModelado = glm::mat4(1); // Este constructor crea la identity matrix
         glm::vec3 puntoPosModelo = {0.0f,0.0f,0.0f}; // Posicion del modelo
         Material material;
@@ -27,14 +28,17 @@ namespace PAG {
         std::vector<glm::vec3> vertices;
         std::vector<GLuint> indices;
         std::vector<glm::vec3> normales;
+        std::vector<glm::vec2> coordenadasDeTextura;
+
 
 
         // Identificadores de objetos de OpenGL
         GLuint idVAO = 0; // Identificador del vertex array object
-        GLuint idVBOcoordenadas = 0; // Identificador del vertex buffer object de coordenadas
+        GLuint idVBOcoordenadasGeometricas = 0; // Identificador del vertex buffer object de coordenadas geométricas (posiciones de vértices, no coordenadas de textura)
         GLuint idVBOnormales = 0; // Identificador del vertex buffer object de normales
+        GLuint idVBOcoordenadasTextura = 0; // Identificador del vertex buffer object de coordenadas de textura
         GLuint idIBO = 0; // Identificador del index buffer object
-
+        GLuint idTextura = 0; // Identificador de la ED de textura de este modelo
 
 
     public:
@@ -64,6 +68,9 @@ namespace PAG {
         // Getters y setters
         std::string getRuta() {return rutaOBJ;};
         Material* getReferenciaMaterial() {return &material;};
+
+        // Gestión de textura
+        void cargarTextura(std::string rutaImagenTextura);
 
     };
 } // PAG

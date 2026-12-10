@@ -12,22 +12,6 @@ file( GLOB IMGUI_FILES imgui/src/*.cpp imgui/include/imgui_stdlib.h ) # Código 
 add_executable( ${PROJECT_NAME} ${MY_FILES}
                 ${GLAD_FILES}
                 ${IMGUI_FILES}
-        Material.cpp
-        Material.h
-        Luz.cpp
-        Luz.h
-        AplicadorLuz.cpp
-        AplicadorLuz.h
-        AplicadorLuzPuntual.cpp
-        AplicadorLuzPuntual.h
-        AplicadorLuzDireccional.cpp
-        AplicadorLuzDireccional.h
-        AplicadorLuzFocal.cpp
-        AplicadorLuzFocal.h
-        AplicadorLuzAmbiental.cpp
-        AplicadorLuzAmbiental.h
-        PropiedadesLuz.cpp
-        PropiedadesLuz.h
 )
 
 # Indica directorios (adicionales a los por defecto) para buscar includes

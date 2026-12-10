@@ -1,5 +1,5 @@
-// TODO Documentar sesión 8 en el README.md
-// TODO Añadir UML actualizado según cambios de la sesión 8
+// TODO Documentar sesión 9 en el README.md
+// TODO Añadir UML actualizado según cambios de la sesión 9
 
 
 #include <iostream>
@@ -28,6 +28,8 @@ PAG::TipoLuz tipo_luz_para_anadir = PAG::Puntual;
 PAG::PropiedadesLuz propiedades_luz_para_insertar;
 PAG::PropiedadesLuz propiedades_luz_seleccionada;
 int indice_luz_seleccionada = 0;
+std::string ruta_textura_para_cargar;
+bool hayCargaTextura = false;
 
 void error_callback ( int errno, const char* desc )
 { std::string aux (desc);
@@ -475,7 +477,9 @@ int main() {
                 nullptr,
                 nullptr,
                 nullptr,
-                &cambiarModoVisualizacion
+                &cambiarModoVisualizacion,
+                &hayCargaTextura,
+                &ruta_textura_para_cargar
                 );
             }  else {
                 // Si sí hay un modelo, hacemos la llamada con sus datos
@@ -486,7 +490,9 @@ int main() {
                 pModeloSeleccionado->getReferenciaMaterial()->getPunteroColorDifuso(),
                 pModeloSeleccionado->getReferenciaMaterial()->getPunteroColorEspecular(),
                 pModeloSeleccionado->getReferenciaMaterial()->getPunteroExpEspecular(),
-                &cambiarModoVisualizacion
+                &cambiarModoVisualizacion,
+                &hayCargaTextura,
+                &ruta_textura_para_cargar
                 );
             }
 
@@ -495,11 +501,15 @@ int main() {
                 cambiarModoVisualizacion = false;
             }
 
+            if (hayCargaTextura) {
+                PAG::Renderer::getInstancia().cargarTexturaEnModelo(ruta_textura_para_cargar, ruta_obj_seleccionado);
+                hayCargaTextura = false;
+            }
+
             // ---------------------------------------------------------------------------------------------------------
             // -- VENTANA DE ADICIÓN DE LUCES --
-
             bool hayAdicionLuz = false;
-            propiedades_luz_seleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indice_luz_seleccionada);
+            // propiedades_luz_seleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indice_luz_seleccionada);
             PAG::GUI::getInstancia().dibujar_ventana_anadir_luces(&tipo_luz_para_anadir, &propiedades_luz_para_insertar, &hayAdicionLuz );
             if (hayAdicionLuz) {
                 hayAdicionLuz = false;
@@ -538,6 +548,11 @@ int main() {
 
             bool hayBorradoGlobalLuces = false;
             bool hayBorradoParticularLuces = false;
+
+            propiedades_luz_seleccionada = PAG::Renderer::getInstancia().getPropiedadesLuz(indice_luz_seleccionada);
+
+            PAG::PropiedadesLuz propiedades_anteriores = propiedades_luz_seleccionada;
+            int indiceLuzAnterior = indice_luz_seleccionada;
             PAG::GUI::getInstancia().dibujar_ventana_gestion_luces(
                 &hayBorradoGlobalLuces,
                 PAG::Renderer::getInstancia().getNombresLuces(),
@@ -547,8 +562,13 @@ int main() {
                 PAG::Renderer::getInstancia().getTipoLuz(indice_luz_seleccionada)
                 );
 
+            if (indiceLuzAnterior == indice_luz_seleccionada) {
+                PAG::Renderer::getInstancia().setPropiedadesLuz(indice_luz_seleccionada, propiedades_luz_seleccionada);
+            }
+
+
+
             // Actualizamos los cambios provocados por la ventana
-            PAG::Renderer::getInstancia().setPropiedadesLuz(indice_luz_seleccionada, propiedades_luz_seleccionada);
             if (hayBorradoGlobalLuces) {
                 PAG::Renderer::getInstancia().borrarTodasLasLuces();
                 hayBorradoGlobalLuces = false;
