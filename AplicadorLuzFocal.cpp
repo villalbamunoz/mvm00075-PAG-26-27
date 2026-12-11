@@ -1,12 +1,18 @@
 #include "AplicadorLuzFocal.h"
 
 namespace PAG {
-    void AplicadorLuzFocal::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+    void AplicadorLuzFocal::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader, ModoVisualizacion modoVisualizacion) {
 
         // --- SUBRUTINA ---
-        GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
-                GL_FRAGMENT_SHADER, "usarLuzFocal");
-        glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        if (modoVisualizacion == RellenoConTextura) {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                GL_FRAGMENT_SHADER, "usarLuzFocalConTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        } else {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                GL_FRAGMENT_SHADER, "usarLuzFocalSinTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        }
 
         // --- UNIFORMS ---
         GLint posicionUniformPosLuz = glGetUniformLocation ( programShader->getIdOpenGL(), "posLuz" );

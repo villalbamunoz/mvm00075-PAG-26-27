@@ -1,11 +1,17 @@
 #include "AplicadorLuzPuntual.h"
 
 namespace PAG {
-    void AplicadorLuzPuntual::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+    void AplicadorLuzPuntual::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader, ModoVisualizacion modoVisualizacion) {
         // --- SUBRUTINA ---
-        GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
-                GL_FRAGMENT_SHADER, "usarLuzPuntual");
-        glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        if (modoVisualizacion == RellenoConTextura) {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                GL_FRAGMENT_SHADER, "usarLuzPuntualConTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        } else {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                GL_FRAGMENT_SHADER, "usarLuzPuntualSinTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        }
 
         // --- UNIFORMS ---
         GLint posicionUniformPosLuz = glGetUniformLocation ( programShader->getIdOpenGL(), "posLuz" );

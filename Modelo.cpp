@@ -372,13 +372,13 @@ namespace PAG {
      * antes de pasarse como uniform a los shaders.
      * @param luz Luz que renderizamos en esta pasado
      */
-    void Modelo::refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz) {
+    void Modelo::refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz, ModoVisualizacion modoVisualizacion) {
 
         // Activamos nuestro shader program
         glUseProgram ( programShader->getIdOpenGL());
 
         // --- APLICACIÓN DE LUZ (subrutina y uniforms) ---
-        luz.aplicarLuz(programShader);
+        luz.aplicarLuz(programShader, modoVisualizacion);
 
 
         // --- UNIFORMS DE MATRICES ---

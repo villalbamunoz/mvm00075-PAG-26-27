@@ -68,7 +68,7 @@ namespace PAG {
         // Recorremos los modelos y refrescamos cada uno, pasando la matriz compuesta y la luz como parámetro
         if (lucesEnEscena.size() > 0) {
             for (int i = 0; i < modelosEnEscena.size(); ++i) {
-                modelosEnEscena[i].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[0]);
+                modelosEnEscena[i].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[0], modoVisualizacion);
             }
         }
 
@@ -78,7 +78,7 @@ namespace PAG {
 
         for (int i = 1; i < lucesEnEscena.size(); ++i) {
             for (int j = 0; j < modelosEnEscena.size(); ++j) {
-                modelosEnEscena[j].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[i]);
+                modelosEnEscena[j].refrescarModelo(matrizCompuestaVyP, lucesEnEscena[i], modoVisualizacion);
             }
         }
     }
@@ -375,22 +375,27 @@ namespace PAG {
     }
 
     /**
-     * Cambia el modo de visualización, tanto en OpenGL como en la variable interna propia de la clase Renderer.
-     * Ahora mismo solo tenemos dos valores (sólido y alambre), de modo que esta función no recibe parámetros, solo
-     * cambia de uno a otro cada vez que se la llama.
+     * Cambia el modo de visualización de la aplicación al "siguiente". Los modos actuales son alambre, relleno sin
+     * textura y relleno con textura. Cada vez que se llama a esta función, se cambia el modo según el modo actual. Así:
+     *  - Si estamos en modo alambre, pasamos a relleno sin textura
+     *  - Si estamos en modo relleno sin textura, pasamos a relleno con textura
+     *  - Si estamos en modo relleno con textura, pasamos a alambre
      */
     void Renderer::cambiarModoVisualizacion() {
-        // Cambiamos el valor del atributo booleano para saber que cambio hacer la próxima vez
-        modoVisualizacion = !modoVisualizacion;
-
-        // Aplicamos el cambio
-        if (modoVisualizacion) {
-            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-        } else {
-            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+        switch (modoVisualizacion) {
+            case Alambre:
+                modoVisualizacion = RellenoSinTextura;
+                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+                break;
+            case RellenoSinTextura:
+                modoVisualizacion = RellenoConTextura;
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+                break;
+            case RellenoConTextura:
+                modoVisualizacion = Alambre;
+                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+                break;
         }
-
-
     }
 
     /**

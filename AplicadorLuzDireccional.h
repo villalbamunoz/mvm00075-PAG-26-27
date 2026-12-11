@@ -5,7 +5,7 @@
 namespace PAG {
     class AplicadorLuzDireccional: public AplicadorLuz {
     public:
-        void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) override;
+        void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader, ModoVisualizacion modoVisualizacion) override;
 
     };
 } // PAG

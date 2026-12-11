@@ -28,7 +28,7 @@ namespace PAG {
 
     public:
         void setTipoLuz(TipoLuz nuevoTipo) {tipoLuz = nuevoTipo;}
-        void aplicarLuz(ProgramShader* programShader);
+        void aplicarLuz(ProgramShader* programShader, ModoVisualizacion modoVisualizacion);
         Luz(TipoLuz tipo, PropiedadesLuz nuevasPropiedades);
         std::string getTipoLuzString();
         TipoLuz getTipoLuzEnum();

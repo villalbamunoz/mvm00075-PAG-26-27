@@ -37,8 +37,8 @@ namespace PAG {
         // Shaders que se usarán al añadir los modelos predeterminados
         std::string shaderPredeterminados = "pag09";
 
-        // Modo de visualización de la aplicación. GL_FILL = true, GL_LINE = false
-        bool modoVisualizacion = true;
+        // Modo de visualización de la aplicación.
+        ModoVisualizacion modoVisualizacion = RellenoConTextura;
 
     public:
         // Necesidades del singleton

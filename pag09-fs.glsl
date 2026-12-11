@@ -35,15 +35,21 @@ subroutine vec3 fCalcularColor();
 subroutine uniform fCalcularColor uMetodoColorElegido;
 
 subroutine (fCalcularColor)
-vec3 usarLuzAmbiental ()
+vec3 usarLuzAmbientalSinTextura ()
 {
-    vec3 ambiente = (Ia * texture(muestreador, entrada.cTextura).rgb); // TODO Borrar
-    // vec3 ambiente = (Ia * Ka);
+    vec3 ambiente = (Ia * Ka);
+    return ambiente;
+}
+
+subroutine (fCalcularColor)
+vec3 usarLuzAmbientalConTextura ()
+{
+    vec3 ambiente = (Ia * texture(muestreador, entrada.cTextura).rgb);
     return ambiente;
 }
 
 subroutine ( fCalcularColor )
-vec3 usarLuzPuntual ()
+vec3 usarLuzPuntualSinTextura ()
 {
     vec3 n = normalize(entrada.normal);
 
@@ -61,7 +67,26 @@ vec3 usarLuzPuntual ()
 
 
 subroutine ( fCalcularColor )
-vec3 usarLuzDireccional ()
+vec3 usarLuzPuntualConTextura ()
+{
+    vec3 colorBase = texture ( muestreador, entrada.cTextura ).rgb;
+    vec3 n = normalize(entrada.normal);
+
+    vec3 l = normalize(posLuz-entrada.position);
+    vec3 v = normalize(-entrada.position);
+    vec3 r = reflect(-l, n);
+
+    vec3 diffuse = (Id * colorBase * max( dot(l,n), 0.0));
+    vec3 specular;
+
+    specular = (Is * Ks * pow( max( dot(r,v), 0.0), expEspecular));
+
+    return diffuse + specular;
+}
+
+
+subroutine ( fCalcularColor )
+vec3 usarLuzDireccionalSinTextura ()
 {
     vec3 n = normalize(entrada.normal);
 
@@ -78,7 +103,25 @@ vec3 usarLuzDireccional ()
 }
 
 subroutine ( fCalcularColor )
-vec3 usarLuzFocal ()
+vec3 usarLuzDireccionalConTextura ()
+{
+    vec3 colorBase = texture ( muestreador, entrada.cTextura ).rgb;
+    vec3 n = normalize(entrada.normal);
+
+    vec3 l = -dirLuz;
+    vec3 v = normalize(-entrada.position);
+    vec3 r = reflect(-l, n);
+
+    vec3 diffuse = (Id * colorBase * max( dot(l,n), 0.0));
+    vec3 specular;
+
+    specular = (Is * Ks * pow( max( dot(r,v), 0.0), expEspecular));
+
+    return diffuse + specular;
+}
+
+subroutine ( fCalcularColor )
+vec3 usarLuzFocalSinTextura ()
 {
     vec3 l = normalize(posLuz-entrada.position);
     vec3 d = dirLuz;
@@ -92,6 +135,27 @@ vec3 usarLuzFocal ()
     vec3 r = reflect(-l, n );
 
     vec3 diffuse = (Id * Kd * max(dot(l,n), 0.0));
+    vec3 specular = (Is * Ks * pow( max( dot(r,v), 0.0), expEspecular));
+
+    return spotFactor * (diffuse + specular);
+}
+
+subroutine ( fCalcularColor )
+vec3 usarLuzFocalConTextura ()
+{
+    vec3 colorBase = texture ( muestreador, entrada.cTextura ).rgb;
+    vec3 l = normalize(posLuz-entrada.position);
+    vec3 d = dirLuz;
+    float cosGamma = cos(gamma * M_PI / 180.0);
+    float spotFactor = 1.0;
+
+    if (dot(-l,d) < cosGamma) {spotFactor = 0.0;}
+
+    vec3 n = normalize(entrada.normal);
+    vec3 v = normalize(-entrada.position);
+    vec3 r = reflect(-l, n );
+
+    vec3 diffuse = (Id * colorBase * max(dot(l,n), 0.0));
     vec3 specular = (Is * Ks * pow( max( dot(r,v), 0.0), expEspecular));
 
     return spotFactor * (diffuse + specular);

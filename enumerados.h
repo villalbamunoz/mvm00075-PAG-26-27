@@ -12,6 +12,10 @@ namespace PAG {
     enum TipoLuz {
         Ambiental, Puntual, Direccional, Focal
         };
+
+    enum ModoVisualizacion {
+        Alambre, RellenoSinTextura, RellenoConTextura
+    };
 }
 
 

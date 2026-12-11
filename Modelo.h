@@ -60,7 +60,7 @@ namespace PAG {
         // Modelado básico
         void creaShaderProgram();
         void cargarModelo();
-        void refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz);
+        void refrescarModelo(glm::mat4  matrizCompuestaVyP, Luz luz, ModoVisualizacion modoVisualizacion);
 
         // Función auxiliar para carga de modelos .obj
         void procesarNodo(aiNode *nodo, const aiScene *escena);

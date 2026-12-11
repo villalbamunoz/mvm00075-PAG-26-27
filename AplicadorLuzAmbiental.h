@@ -5,7 +5,7 @@
 namespace PAG {
     class AplicadorLuzAmbiental: public AplicadorLuz {
     public:
-        void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader);
+        void aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader, ModoVisualizacion modoVisualizacion);
 
     };
 } // PAG

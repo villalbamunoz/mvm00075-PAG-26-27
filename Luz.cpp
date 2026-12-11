@@ -28,8 +28,8 @@ namespace PAG {
      * Aplica esta luz a la escena usando el shader indicado
      * @param programShader Puntero al objeto ProgramShader que contiene la información a usar en el renderizado
      */
-    void Luz::aplicarLuz(ProgramShader *programShader) {
-        pAplicador->aplicarLuz(propiedades, programShader);
+    void Luz::aplicarLuz(ProgramShader *programShader, ModoVisualizacion modoVisualizacion) {
+        pAplicador->aplicarLuz(propiedades, programShader, modoVisualizacion);
     }
 
     /**

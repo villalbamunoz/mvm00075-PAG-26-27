@@ -3,12 +3,19 @@
 #include <iostream>
 
 namespace PAG {
-    void AplicadorLuzDireccional::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader) {
+    void AplicadorLuzDireccional::aplicarLuz(PropiedadesLuz propiedadesLuz, ProgramShader* programShader, ModoVisualizacion modoVisualizacion) {
 
         // --- SUBRUTINA ---
-        GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
-                GL_FRAGMENT_SHADER, "usarLuzDireccional");
-        glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+
+        if (modoVisualizacion == RellenoConTextura) {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                    GL_FRAGMENT_SHADER, "usarLuzDireccionalConTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        } else {
+            GLuint indiceImplementacionSubrutina = glGetSubroutineIndex ( programShader->getIdOpenGL(),
+                               GL_FRAGMENT_SHADER, "usarLuzDireccionalSinTextura");
+            glUniformSubroutinesuiv ( GL_FRAGMENT_SHADER, 1, &indiceImplementacionSubrutina );
+        }
 
         // --- UNIFORMS ---
         GLint posicionUniformDirLuz = glGetUniformLocation ( programShader->getIdOpenGL(), "dirLuz" );
