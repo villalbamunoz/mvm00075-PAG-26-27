@@ -506,6 +506,7 @@ int main() {
                 hayCargaTextura = false;
             }
 
+
             // ---------------------------------------------------------------------------------------------------------
             // -- VENTANA DE ADICIÓN DE LUCES --
             bool hayAdicionLuz = false;

@@ -346,11 +346,11 @@ namespace PAG {
         glBindBuffer ( GL_ARRAY_BUFFER, idVBOcoordenadasTextura );
 
         // Entregamos la información para añadir al VBO el atributo normal
-        glBufferData ( GL_ARRAY_BUFFER, coordenadasDeTextura.size() * sizeof(glm::vec2), &coordenadasDeTextura.front(), GL_STATIC_DRAW );
+        glBufferData ( GL_ARRAY_BUFFER, coordenadasDeTextura.size() * sizeof(glm::vec2), coordenadasDeTextura.data(), GL_STATIC_DRAW );
 
         // Indicamos a OpenGL cómo están organizados los datos del atributo normal de vértice en el VBO activo
         // Usamos el índice 2 para indicar atributo coordenadas de textura
-        glVertexAttribPointer ( 2, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), nullptr );
+        glVertexAttribPointer ( 2, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec2), nullptr );
 
         // Activamos el atributo normal almacenado en el VBO
         glEnableVertexAttribArray ( 2 );
@@ -444,6 +444,9 @@ namespace PAG {
         // Indicamos el IBO a usar
         glBindBuffer ( GL_ELEMENT_ARRAY_BUFFER, idIBO );
 
+        // Activamos la textura
+        glBindTexture ( GL_TEXTURE_2D, idTextura );
+
         // Comenzamos el proceso de rendering
         glDrawElements ( GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, nullptr );
 
@@ -484,16 +487,6 @@ namespace PAG {
                 ++bot;
             }
         }
-
-        // TODO Borrar
-        std::cout <<  ">>>>>>>>> SE HAN CARGADO LAS COORDENADAS de: " << rutaImagenTextura << std::endl;
-
-        for (int i = 0; i < coordenadasDeTextura.size(); ++i) {
-            std::cout << coordenadasDeTextura[i].x << coordenadasDeTextura[i].y << std::endl;
-        }
-
-
-        std::cout << std::endl<< std::endl<< std::endl;
 
         // --- PASO DE LA TEXTURA A OPENGL ---
         // Creación de ED de OpenGL para la textura
