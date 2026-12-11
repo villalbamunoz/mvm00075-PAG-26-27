@@ -466,7 +466,7 @@ namespace PAG {
     }
 
     /**
-     * Dibuja la ventana de gestión de material // TODO Actualizar esta documentación según los cambios de la sesión 9
+     * Dibuja la ventana de gestión de material
      * @param rutasModelos Vector de strings con las rutas a los modelos cargados actualmente
      * @param rutaModeloSeleccionado Puntero a string en el que introduciremos la ruta al modelo seleccionado por el usuario
      * @param colorAmbiente Puntero al color ambiente del material del modelo seleccionado actualmente
@@ -475,6 +475,9 @@ namespace PAG {
      * @param exponenteEspecular Puntero al exponente especular del material del modelo seleccionado actualmente
      * @param cambiarModoVisualizacion Puntero a booleano que colocaremos a verdadero si el usuario ha elegido cambiar el
      *      modo de visualización. Debe estar a falso en la llamada exterior.
+     * @param hayCargaTextura Puntero a booleano cuyo valor pondremos a True si el usuario ha elegido cambiar el modo de visualización
+     * @param rutaTexturaParaCargar Puntero a cadena de caracteres en cuyo contenido alojaremos la ruta del fichero PNG
+     *      que el usuario ha elegido como textura para cargar.
      */
     void GUI::dibujar_ventana_material(std::vector<std::string> rutasModelos, std::string *rutaModeloSeleccionado,
                                        glm::vec3* colorAmbiente, glm::vec3* colorDifuso, glm::vec3* colorEspecular, glm::float32* exponenteEspecular,

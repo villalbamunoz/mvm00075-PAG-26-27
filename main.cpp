@@ -1,4 +1,3 @@
-// TODO Documentar sesión 9 en el README.md
 // TODO Añadir UML actualizado según cambios de la sesión 9
 
 

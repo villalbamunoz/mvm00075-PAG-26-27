@@ -162,5 +162,24 @@ En el método `Renderer::refrescar_escena()` observamos este funcionamiento. En 
   - Refrescamos todos los modelos con cada una de las luces restantes (desde el segundo en adelante). 
 
 
+## Sesión 9
+### Cambios en la interfaz
+Previamente, la aplicación tenía 2 modos de visualización: alambre y relleno. Los guardaba en un atributo booleano de `Renderer`. Para añadir el tercero, he cambiado su tipo por un nuevo enumerado, que puede tomar los valores `Alambre`, `RellenoSinTextura` o `RellenoConTextura`. Por mantener la interfaz igual, cada vez que se clica el botón "Cambiar modo de visualización" de la ventana "Material", se pasa al siguiente modo en la lista. Es decir:
+- Si estamos en alambre, pasamos a relleno con textura
+- Si estamos en relleno con textura, pasamos a relleno sin textura
+- Si estamos en relleno sin textura, pasamos a alambre
 
+Desde la ventana "Material" ahora podemos usar el botón "Cargar textura" para aplicar una imagen PNG como textura para el modelo seleccionado en el primer control de esa misma ventana. Cada textura que carguemos pertenece únicamente al modelo al que la hayamos asignado. Si queremos usar la misma para otro modelo, seleccionamos este en la ventana material y volvemos a elegir el mismo fichero PNG desde el botón "Cargar textura".
+
+### Adición de texturas
+La clase `Modelo` ahora carga las coordenadas de textura en el método `procesarNodo()` llamado por `cargarModelo()`. Las guarda en un vector STL para pasárselas en un VBO no entrelazado al vertex shader. 
+
+También la clase `Modelo` se encarga de cargar de disco su propia textura dada su ruta con `cargarTextura()`. Se carga con LodePNG y se le pasa a OpenGL, todo en ese mismo método. Además, guarda el ID de OpenGL de la estructura de datos de la textura recién añadida, para destruirla correctamente más adelante. En cada refresco del modelo se activa la textura con `glBindTexture` justo antes de dibujarlo con `glDrawElements`.
+
+### Cambios en los shaders
+El vertex shader se mantiene casi idéntico, solo que ahora recibe las coordenadas de textura y las envía al fragment shader.
+
+En cada refresco, el valor del atributo de modo de visualización se pasa desde `Renderer` a cada `Modelo`, que lo pasa a la `Luz` con la que se esté renderizando en esta pasada, que lo pasa su `AplicadorLuz`. Este último indica al shader qué subrutina usar, según el tipo de luz y el modo de visualización. 
+
+He preferido un enfoque algo bruto para las subrutinas en el fragment shader. La subrutina previamente existente, que tenía 4 implementaciones, una por cada tipo de luz, ahora tiene 8 implementaciones, una por cada tio de luz y uso o no de textura. Así, tenemos implementación para ambiental con textura y sin ella, para luz puntual con textura y sin ella, etc. De este modo el shader queda algo más largo, pero relativamente más sencillo que usando múltiples subrutinas. Se simplifica también la gestión de subrutinas desde fuera del shader, pues lo único nuevo añadido en este aspecto es un nuevo condicional comprobando el modo de visualización actual. La contraparte de este enfoque es que el fragment shader tiene código prácticamente duplicado y más líneas que lo que ocuparía si se usasen dos subrutinas.
 
