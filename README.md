@@ -176,6 +176,7 @@ La clase `Modelo` ahora carga las coordenadas de textura en el método `procesar
 
 También la clase `Modelo` se encarga de cargar de disco su propia textura dada su ruta con `cargarTextura()`. Se carga con LodePNG y se le pasa a OpenGL, todo en ese mismo método. Además, guarda el ID de OpenGL de la estructura de datos de la textura recién añadida, para destruirla correctamente más adelante. En cada refresco del modelo se activa la textura con `glBindTexture` justo antes de dibujarlo con `glDrawElements`.
 
+Como no se han añadido clases nuevas, el diagrama de clases UML sigue siendo igual que el de la sesión anterior, img/sesion_8_diagrama_UML.png
 ### Cambios en los shaders
 El vertex shader se mantiene casi idéntico, solo que ahora recibe las coordenadas de textura y las envía al fragment shader.
 
